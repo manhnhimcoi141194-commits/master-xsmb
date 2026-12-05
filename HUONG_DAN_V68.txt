@@ -1,0 +1,1 @@
+V6.8: mở Công cụ > Phân tích lô > Dự báo tần suất. TOP 1–20, 27 vị trí kỳ trước, chu kỳ, kiểm định cuốn chiếu. Trọng số cố định thử nghiệm; chưa khóa dự báo thực tế. Giữ nguyên royal.js. Tải toàn bộ tệp lên GitHub.

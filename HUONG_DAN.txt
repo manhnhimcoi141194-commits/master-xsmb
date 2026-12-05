@@ -1,4 +1,4 @@
-MASTER V3 + TOP2D V1. Đưa toàn bộ 6 file lên GitHub Pages qua HTTPS để cài PWA. TOP2D tự tính từ dữ liệu kỳ trước, 9 nhóm chạm, đồng điểm PA5 rồi số tăng dần. Đối chứng 04/12 trùng 50/50 vị trí; hồi cứu dữ liệu nhúng 35 kỳ đến 03/12: TOP10/20/30/40/50 WIN 10/17/21/24/27. Chưa xác minh độc lập dữ liệu, chưa xác nhận công thức nguyên bản. Các PA khác chưa nghiệm thu; chưa thử Android thực tế.
+MASTER V3 + TOP2D V1. Đưa toàn bộ 6 file lên GitHub Pages qua HTTPS để cài PWA. TOP2D tự tính từ dữ liệu kỳ trước, 9 nhóm chạm, đồng điểm PA5 rồi số tăng dần. Đối chứng 04/12 trùng 50/50 vị trí; kiểm định lịch sử dữ liệu nhúng 35 kỳ đến 03/12: TOP10/20/30/40/50 WIN 10/17/21/24/27. Chưa xác minh độc lập dữ liệu, chưa xác nhận công thức nguyên bản. Các PA khác chưa nghiệm thu; chưa thử Android thực tế.
 
 V5.9: giải nén và thay các tệp trên GitHub Pages. Sao lưu dữ liệu trước khi cập nhật. Không xóa dữ liệu trang.
 
