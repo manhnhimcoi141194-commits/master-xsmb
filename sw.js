@@ -1,5 +1,5 @@
-const CACHE='master-manh-jp-mb-royal-v6-5';
-const ASSETS=['./index.html','./royal.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='master-manh-jp-mb-royal-v6-6b';
+const ASSETS=['./index.html','./royal.js','./analytics.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS.map(p=>new Request(p,{cache:'reload'})));await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('master-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
 self.addEventListener('fetch',event=>{const r=event.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin||!u.pathname.startsWith(new URL(self.registration.scope).pathname))return; if(r.mode!=='navigate'&&!ASSETS.some(p=>new URL(p,self.registration.scope).pathname===u.pathname))return;event.respondWith((async()=>{const c=await caches.open(CACHE);try{const res=await fetch(r,{cache:'no-store'});if(res.ok){await c.put(r,res.clone());return res;}throw Error('HTTP '+res.status);}catch(e){return await c.match(r)|| (r.mode==='navigate'?await c.match(new URL('./index.html',self.registration.scope).href):undefined)||Response.error();}})());});
