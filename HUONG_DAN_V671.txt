@@ -1,0 +1,1 @@
+V6.7.1 FULL DATA: upload tất cả tệp, gồm xsmb.csv. Mở Công cụ > PHÂN TÍCH LÔ để nạp dữ liệu. 7634 kỳ từ 2005-10-01 đến 2026-12-04. Nguồn người dùng cung cấp, chưa đối chứng độc lập. Giữ IndexedDB và localStorage. Offline sau khi service worker cache thành công.

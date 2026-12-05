@@ -1,0 +1,1 @@
+V6.7: Mo Cong cu > Phan tich lo. Tu thu dong bo CSV khi kho du lieu duoi 1000 ky; co nut dong bo lai. Neu loi, nhap CSV thu cong. Bang dai phan trang 15 dong, bam tieu de cot de sap xep. Khong xoa du lieu trinh duyet. Chua kiem thu Android, chua xac minh CSV, chua co khoa du bao.
