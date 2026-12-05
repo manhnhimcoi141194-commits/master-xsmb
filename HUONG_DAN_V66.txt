@@ -1,1 +1,3 @@
 Upload cac file trong ZIP vao thu muc goc repository. Khong xoa du lieu trinh duyet. Mo Cai dat > PHAN TICH LO > tai CSV va nhap file. Du lieu luu IndexedDB rieng. Ban thu nghiem: chua co kiem dinh ngoai mau, du bao, ROYAL TOOLS khac.
+
+V6.6C: tach tab Cong cu, chuyen Phan tich lo ra khoi Cai dat. Chua trien khai cac cong cu moi. Giu nguyen du lieu trinh duyet.
