@@ -2,4 +2,6 @@ MASTER V3 + TOP2D V1. Đưa toàn bộ 6 file lên GitHub Pages qua HTTPS để 
 
 V5.9: giải nén và thay các tệp trên GitHub Pages. Sao lưu dữ liệu trước khi cập nhật. Không xóa dữ liệu trang.
 
-V6.1: ảnh dàn số 2D/3D/4D lần lượt 10/8/6 cột; TOP giữ thứ hạng. Thay toàn bộ 7 tệp, không xóa dữ liệu.
+V6.2: ảnh dàn số 2D/3D/4D lần lượt 10/8/6 cột; TOP giữ thứ hạng. Thay toàn bộ 7 tệp, không xóa dữ liệu.
+
+V6.2: lịch sử vốn theo chuỗi, chốt lãi/lỗ, xuất PNG và sao lưu JSON vốn. Nhập tiền cược thủ công.
