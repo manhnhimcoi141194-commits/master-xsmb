@@ -1,4 +1,4 @@
-const CACHE='master-manh-jp-mb-royal-v5-8';
+const CACHE='master-manh-jp-mb-royal-v5-9';
 const ASSETS=['./index.html','./royal.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS.map(p=>new Request(p,{cache:'reload'})));await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('master-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
