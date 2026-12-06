@@ -1,0 +1,1 @@
+AUTO LOCK 18:14 VN (20:14 JP), chỉ khi APP mở và đang chọn dữ liệu kỳ liền trước. Cửa sổ tự khóa 18:14–trước 18:15. Không khóa bù sau giờ quay. Tạo dàn / Kiểm tra không thay đổi bản khóa. Có thể khóa thủ công trước 18:15. PWA không bảo đảm chạy nền.

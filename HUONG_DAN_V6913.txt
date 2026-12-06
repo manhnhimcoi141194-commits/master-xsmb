@@ -1,0 +1,6 @@
+V6.9.13 BETA — nâng cấp thử nghiệm 3D–4D.
+Nguồn TOP50 mặc định, lưu lựa chọn nguồn, bổ sung PA1.01–06.
+Bộ lọc giữ/loại chạm, tổng, bộ; V2 và tháng 12 độc lập.
+Giữ công thức và dữ liệu gốc. Chưa kiểm thử trên Android.
+Chưa tích hợp VLA, Royal Sound, Dashboard mới và PNG riêng.
+Không dùng bản beta thay bản ổn định trước khi kiểm tra.

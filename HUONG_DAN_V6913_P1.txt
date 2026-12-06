@@ -1,0 +1,6 @@
+V6.9.13 P1 – bản thử nghiệm tích hợp lịch sử và API.
+Giữ cùng địa chỉ GitHub Pages để giữ localStorage. Sao lưu trước khi thay file.
+3D–4D: bấm Khóa dàn trước 18:00 VN; không ghi đè. Mở lịch sử càng/đầu hoặc phân tích C/E. Sao lưu JSON trong Cài đặt.
+LIVE: Cài đặt > AUTO LIVE > Kiểm tra LIVE. Tự kiểm tra là tùy chọn, chỉ khi APP mở. Nhập kết quả cần xác nhận thủ công vì chưa có đối chứng độc lập. CORS chưa kiểm thử.
+PNG riêng/gộp hiển thị kết quả đầu/càng, không phải full 3D/4D. Dữ liệu cũ thiếu bản khóa không được tự tạo.
+Chưa hoàn thiện Royal Sound, dashboard tùy chỉnh, auto update không cần xác nhận. Kiểm tra cú pháp và bộ chuyển đổi API mẫu đã qua; chưa kiểm thử giao diện Android.

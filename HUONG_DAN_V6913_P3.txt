@@ -1,0 +1,1 @@
+P3: Thông báo ĐB LIVE khi APP mở, đối chiếu bản khóa, không chấm khi thiếu bản khóa. Cài đặt > AUTO LIVE > Thông báo kết quả LIVE. Bật tự kiểm tra, cấp quyền thông báo nếu muốn. Âm thanh cần thao tác bật trong phiên. Không có Web Push khi APP đóng. API CORS chưa kiểm chứng; nhập kết quả đủ 27 số vẫn xác nhận thủ công.

@@ -1,0 +1,1 @@
+P3.1: LIVE thử truy vấn khi chạy nền nếu Android cho phép. Khi quay lại, focus, pageshow hoặc có mạng lại, kiểm tra ngay theo điều kiện AUTO LIVE hiện có. Không Firebase. AUTO LOCK vẫn cần app hiển thị lúc 18:14 VN. Nhập kết quả vẫn xác nhận thủ công. Không bảo đảm chạy nền.
