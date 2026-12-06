@@ -3,3 +3,5 @@
 .xien-panel{padding:9px!important}.xien-panel textarea{width:100%;box-sizing:border-box;background:transparent;color:inherit;border:1px solid #80663b;border-radius:8px;padding:8px}.xa{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.xb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.xb button{min-width:0;padding:6px 0}.xb .on{background:#e9cb88;color:#17130c}.xp{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;font-size:12px}.xien-panel .xc{font-size:13px}
 
 .xien-panel .xa button{font-size:13px;padding:7px 10px;margin:0}.xien-panel .xa{gap:4px;margin:6px 0}.xien-panel .images a{padding:8px 0;color:inherit}.xien-panel .images details{margin:4px 0}
+
+.pa-type0 header b{color:#83b5ed}.pa-type1 header b{color:#c9a45e}.pa-type2 header b{color:#b3a0e6}.pa-type3 header b{color:#c9a45e}.pa-card{border-left:3px solid currentColor}.pa-type0{border-left-color:#83b5ed}.pa-type2{border-left-color:#b3a0e6}.pa-type3 .pa-balls{grid-template-columns:repeat(4,1fr)}.royalnav button{font-size:9px!important}
