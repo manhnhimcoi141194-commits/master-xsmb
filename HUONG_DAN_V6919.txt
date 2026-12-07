@@ -1,0 +1,1 @@
+V6.9.19: Xiên chọn độc quyền X2/X3/X4, tiền nhập k (10 = 10000đ), bảng giả định hai cột. Giữ khóa cũ, thêm nhóm khác cùng ngày trong giờ chốt; kết quả lưu riêng sau 20:35 JP khi đủ 27 giải trong rows. Lịch sử lọc ngày và PNG xem trước qua bộ xuất ảnh hiện có. Chưa kiểm thử trình duyệt Android hoặc nguồn LIVE thực tế. Không thay CSV hay công thức nền.
