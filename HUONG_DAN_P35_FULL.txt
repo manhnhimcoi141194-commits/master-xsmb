@@ -1,0 +1,1 @@
+P3.5: vốn 2D/3D/4D, dàn tùy chọn độc lập, giữ khóa C+E gốc. Chưa kiểm thử Android. Sao lưu JSON trước khi cập nhật.

@@ -1,0 +1,1 @@
+P3.5 UI: cải thiện kích thước bảng vàng, số quả và lịch sử tổng hợp. Giữ nguyên thuật toán, khóa, lưu trữ và PNG preview P3.4. Chưa tích hợp vốn/chão 3D/4D hoặc nguồn ghép mới. Sao lưu trước khi thay file. Chưa kiểm thử Android.
