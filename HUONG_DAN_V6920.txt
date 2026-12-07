@@ -1,0 +1,1 @@
+V6.9.20: giao diện lịch sử 2D LÊ, số nháy, viền, xiên và PNG lịch sử. Giữ nguyên dữ liệu và khóa lưu trữ. Kiểm tra cú pháp JS; chưa kiểm thử Android thực tế.
