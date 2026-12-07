@@ -1,0 +1,1 @@
+V6.9.15: PNG 6 themes, compact controls, repeated Mạnh watermark linked to opacity, local Italianno font, vector corner ornaments. Existing data and algorithms unchanged. Back up before deploying. No device test performed.
