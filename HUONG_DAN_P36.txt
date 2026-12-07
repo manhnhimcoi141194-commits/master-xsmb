@@ -1,0 +1,1 @@
+P3.6: Bộ chọn liên thông tùy chọn dùng chung. C+E gốc giữ nguyên. 4D mặc định 1000đ. Chưa kiểm thử Android; sao lưu JSON trước khi cập nhật.

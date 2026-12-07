@@ -10,3 +10,5 @@
 .pa-quick{display:flex;gap:6px;margin:8px 0}.pa-quick button{flex:1;font-size:12px;padding:9px 4px}.pa-quick .pa-active{border-color:#c4a15c;color:#c4a15c}.pa-save{display:block;padding:12px;text-align:center;color:inherit;border:1px solid #b99b5d;border-radius:8px;margin-top:12px}[hidden]{display:none!important}
 
 #panel-tools #history{padding:3px!important;margin:3px 0!important;border:0!important} #panel-tools #history details{padding:5px!important;margin:4px 0!important} #panel-tools #history table{width:100%;font-size:clamp(15px,4.3vw,21px)} #panel-tools #history td{padding:8px 2px!important} #panel-tools #history th{padding:6px 2px!important}
+
+.linked36{display:grid;gap:8px}.linked36 label{display:grid;gap:4px}.linked36 textarea{width:100%;box-sizing:border-box}.linked-digits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.linked-digits button{min-width:0;padding:8px 2px}.linked-digits button.active{background:#e9cb88;color:#17130c}.linked-digits button:nth-last-child(-n+2){grid-column:span 2;font-size:12px}
