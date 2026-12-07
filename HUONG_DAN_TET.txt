@@ -1,0 +1,1 @@
+V6.9.18: thêm hoa mai, cây quất, bánh chưng/bánh tét cho nền Tết và PNG. Giữ nguyên dữ liệu và công thức V6.9.17. Sao lưu trước khi cập nhật.
