@@ -1,0 +1,2 @@
+V6.9.14 ROYAL FESTIVAL
+Nền nâng cấp bằng gradient và họa tiết vector ở chân ảnh; font Italianno tải từ Google Fonts (cần mạng lần đầu); chọn 6 diện mạo; thêm 3 nguồn 2D LÊ cho xiên. Giữ dữ liệu và công thức bản P3.7 FINAL PNG. Chưa kiểm thử trình duyệt hoặc thiết bị thật.
