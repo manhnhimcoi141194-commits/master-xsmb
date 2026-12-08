@@ -1,0 +1,1 @@
+V6.9.21: Lịch sử chốt có tiền cược, chi tiết vé, popup COPY/OK. Dữ liệu cũ giữ nguyên; mã vé lưu riêng. Giờ JST. Chưa kiểm thử Android.
