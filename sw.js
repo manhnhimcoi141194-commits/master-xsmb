@@ -1,4 +1,4 @@
-const CACHE='master-manh-jp-mb-royal-v6-9-23-live-date';
+const CACHE='master-manh-jp-mb-royal-v6-9-24-h2';
 const ASSETS=['./ticket-history.js?v=6921fix','./assets/tet-mai.svg','./assets/tet-quat.svg','./assets/tet-banh.svg','./index.html','./assets/Italianno-Regular.ttf','./compact.css?v=6921fix', './png-season.js?v=5', './royal.js?v=42','./lock-window.js?v=1', './frequency.js?v=6913', './compact.js?v=6913', './pa-top.js?v=6913', './xien.js?v=6920', './le-engine.js?v=1', './le-ui.js?v=37', './analytics.js?v=6913', './upgrade.js?v=6923', './live-mini.js?v=38', './final-ui.js?v=3', './compact.css', './xsmb.csv', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS.map(p=>new Request(p,{cache:'reload'})));await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('master-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
