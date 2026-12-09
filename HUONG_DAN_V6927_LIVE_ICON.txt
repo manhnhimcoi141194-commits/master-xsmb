@@ -1,0 +1,7 @@
+MANH JP MB ROYAL V6.9.27 — LIVE + ICON VIỆT NAM
+- Mở trang chính khi quay: bảng ROYAL LIVE tự mở từ 20:15 giờ Nhật (18:15 VN), kiểm tra khoảng 12 giây một lần khi app đang mở. Cài đặt giữ nguyên công tắc tự động hiện có.
+- XosoVNM là nguồn chính. Nếu không đủ dữ liệu, thử nguồn công khai Minh Ngọc; hiển thị tên nguồn, giờ Nhật, và tiến độ x/27. Không lấy kỳ cũ làm kỳ hiện tại.
+- Nguồn dự phòng chỉ hiển thị LIVE tạm thời, không ghi đè dàn đã khóa, lịch sử hoặc UPDATE ALL. Có nút kiểm tra và liên kết mở bảng trực tiếp.
+- Để cập nhật bản GitHub Pages hiện tại: sao lưu repo, giải nén và cập nhật các tệp sau ở thư mục app hiện có: index.html, sw.js, upgrade.js, live-mini.js, live-source.js (mới), royal.js, compact.css, manifest.webmanifest, icon-192.png và icon-512.png. Không cần đổi xsmb.csv hay xóa dữ liệu trang. Dùng cùng địa chỉ app, không gỡ cài đặt. Khi triển khai xong, mở app và bấm Kiểm tra cập nhật APP.
+- Logo mới hiển thị ở đầu bảng kết quả và dùng làm icon cài đặt. Android có thể giữ ảnh icon cũ một thời gian; không gỡ app hay xóa dữ liệu chỉ để đổi icon.
+- Đã kiểm Chromium ở kích thước điện thoại với dữ liệu giả lập tăng dần 0 → 4 → 27 giải và nguồn chính lỗi; chưa phải xác nhận chạy trong kỳ quay thật hay đã triển khai trên GitHub.
