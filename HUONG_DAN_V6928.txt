@@ -1,0 +1,4 @@
+V6.9.28 — VIETNAM EDITION
+Thay logo trong app và icon PWA bằng mẫu tròn nền trắng, MB đen, vòng đỏ, sao vàng. Giữ tên Manh JP MB, start_url, scope, dữ liệu và công thức.
+Giải nén và triển khai đè các tệp lên cùng thư mục GitHub Pages hiện tại, không đổi URL. Mở app online, bấm Kiểm tra cập nhật APP. Android/Chrome có thể giữ icon launcher cũ; nếu là lối tắt, tạo lại lối tắt từ Chrome. Không xóa dữ liệu trang hoặc gỡ app khi chưa sao lưu lịch sử.
+Chưa kiểm thử trên thiết bị Android thật.
