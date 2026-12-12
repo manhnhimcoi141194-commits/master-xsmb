@@ -1,0 +1,1 @@
+R3: compact PP56, copy từng mức, bảng khan 3 cột, tiêu đề PA và tô số trúng, logo và cache. Chưa kết nối RBK, chưa hoàn thiện SIGNAL PRO, chưa kiểm thử Android. Giữ nguyên CSV và LIVE.

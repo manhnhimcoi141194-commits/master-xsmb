@@ -1,0 +1,1 @@
+R4 partial: historical LE signal and charts, capital labels, tools order. RBK and backfill not implemented; Android untested.
