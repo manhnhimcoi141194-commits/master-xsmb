@@ -27,7 +27,7 @@ function liveStatus(day,text){
 async function poll(manual=false){
   if(busy)return;
   const day=nowDay(), time=Date.now();
-  if(!manual&&(document.hidden||!auto.checked||time<liveStart(day)||time>=liveEnd(day)||rows.some(r=>r[0]===day)))return;
+  if(!manual&&(document.hidden||!auto.checked||time<liveStart(day)||rows.some(r=>r[0]===day)))return;
   busy=true;
   try{
     let api, error;
@@ -44,32 +44,20 @@ async function poll(manual=false){
       window.royalLiveUpdate?.(day,api.partial,'XosoVNM');
       liveStatus(day,api.row?'Đủ 27 số · XosoVNM · Chờ đối chứng':'Đang quay · XosoVNM');
     }
-    if(!api?.row){
-      try{
-        const mn=await window.royalMinhNgoc?.read(day);
-        if(mn?.partial){
-          window.royalLiveUpdate?.(day,mn.partial,mn.name);
-          if(count(mn.partial)>=count(api?.partial)){
-            liveStatus(day,count(mn.partial)===27?'Đủ 27 số · Minh Ngọc · Chờ đối chứng':'Đang quay · Minh Ngọc');
-            if(count(mn.partial)===27)notifyLive(day,mn.partial[0][0]);
-          }
-        }else if(!count(api?.partial))liveStatus(day,'Chưa có số mới · Minh Ngọc vẫn đang chờ');
-      }catch{
-        if(!count(api?.partial))liveStatus(day,error?'Chưa lấy được LIVE · Thử lại tự động':'Chưa có số mới · Thử lại tự động');
-      }
-      return;
-    }
-    if(api.db)notifyLive(day,api.db);
-    if(time>=Date.parse(day+'T18:35:00+07:00')){
-      const old=rows.find(r=>r[0]===day);
-      if(old){
-        if(JSON.stringify(old)!==JSON.stringify(api.row))throw Error('Xung đột dữ liệu');
-        liveStatus(day,'Đã có kết quả · Khớp XosoVNM');
-      }else if(manual&&confirm('API đủ 27 số, chưa đối chứng độc lập. Nhập kết quả?')){
-        importRows(api.row);
-        liveStatus(day,'Đã nhập API · Chưa đối chứng độc lập');
-      }
-    }
+    let mn;
+    try{mn=await window.royalMinhNgoc?.read(day)}catch{}
+    if(count(mn?.partial))window.royalLiveUpdate?.(day,mn.partial,mn.name);
+    const mnRow=count(mn?.partial)===27?[day,...mn.partial.flat()]:null;
+    const candidate=mnRow||api?.row;
+    if(!candidate){liveStatus(day,'Chưa đủ 27 số · Tự thử lại');return;}
+    if(Date.now()<Date.parse(day+'T18:35:00+07:00')){liveStatus(day,'Đủ 27 số · Chờ 18:35 VN');return;}
+    if(mnRow&&api?.row&&JSON.stringify(mnRow)!==JSON.stringify(api.row))throw Error('Hai nguồn khác nhau · Chờ đối chứng');
+    const old=rows.find(r=>r[0]===day);
+    if(old&&JSON.stringify(old)!==JSON.stringify(candidate))throw Error('Xung đột kỳ đã lưu');
+    const source=mnRow?(api?.row?'Hai nguồn khớp':'Minh Ngọc · Chưa đối chứng'):'XosoVNM · Chưa đối chứng';
+    if(!old)importRows(candidate);
+    liveStatus(day,'Đã tự lưu 27/27 · '+source);
+
   }catch(e){liveStatus(day,'LIVE lỗi: '+e.message+' · Giữ kết quả đang có')}
   finally{busy=false}
 }
@@ -85,5 +73,5 @@ let ns=E('details');ns.append(E('summary','Thông báo kết quả LIVE'));for(l
 
 window.royalReplayNotice=day=>{let h=loadPref('royalNoticeHistory37',{}),d=day||Object.keys(h).sort().at(-1);if(h[d])showNotice(d,h[d].db,h[d].a);else alert('Chưa có thông báo đã lưu')};window.royalLivePoll=()=>poll(true);
 window.royalCEPrefixes=r=>{let c=take(r[12],4),e=e3(r),cp=cross(take(r[20],3),c),ep=cross(take(r[3],4),e);return {...Object.fromEntries(keys.map((k,i)=>[k,unique([...[c3(r),e,c3(r)+e,cp,ep,[...cp,...ep]][i]])])),...royal4Pairs(r)}};
-let original=render;render=function(){original();refresh();let home=document.querySelector('.royalhome');if(home)home.append(homeStatus)};refresh();document.addEventListener('click',e=>{if(e.target.closest('.royalnav')){refresh();let home=document.querySelector('.royalhome');if(home)home.append(homeStatus)}});setInterval(()=>poll(),12000);setInterval(autoLock,1000);function resumeLive(){if(document.hidden)return;autoLock();poll();}document.addEventListener('visibilitychange',resumeLive);window.addEventListener('focus',resumeLive);window.addEventListener('pageshow',resumeLive);window.addEventListener('online',resumeLive);resumeLive();
+let original=render;render=function(){original();refresh();let home=document.querySelector('.royalhome');if(home)home.append(homeStatus)};refresh();document.addEventListener('click',e=>{if(e.target.closest('.royalnav')){refresh();let home=document.querySelector('.royalhome');if(home)home.append(homeStatus)}});setInterval(()=>poll(),30000);setInterval(autoLock,1000);function resumeLive(){if(document.hidden)return;autoLock();poll();}document.addEventListener('visibilitychange',resumeLive);window.addEventListener('focus',resumeLive);window.addEventListener('pageshow',resumeLive);window.addEventListener('online',resumeLive);resumeLive();
 })();

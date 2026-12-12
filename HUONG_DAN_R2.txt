@@ -1,0 +1,4 @@
+V6.9.29 R2 - Bản bổ sung, chưa phải FINAL.
+PP56: thêm reset toàn bộ, tìm số khan, sắp xếp, làm mới thống kê nội bộ.
+Giữ nguyên LIVE AUTO SAVE, CSV và khóa lưu trữ.
+Chưa kết nối RBK, chưa bù ngày thiếu, chưa kiểm thử Android và 11 nhóm.

@@ -1,0 +1,2 @@
+V6.9.29 PRO PREVIEW — bản tích hợp một phần, chưa phát hành chính thức.
+Đã thêm PP56 M1–M7 trong Công cụ, dùng công thức PP56/V2 và bảng tháng 12 hiện có; khan tính từ lịch sử nội bộ, không phải RBK. Đồng bộ tự lưu khi hai nguồn LIVE khớp đủ 27 số sau 18:35 VN. Chưa kiểm thử mạng/trình duyệt, chưa bổ sung ngày thiếu, chưa hoàn thành các nhóm nâng cấp còn lại. Giữ nguyên CSV và khóa lưu trữ. Sao lưu dữ liệu trước khi cài thử.
