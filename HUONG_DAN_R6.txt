@@ -1,0 +1,1 @@
+R6: bảng so sánh PA30/365 theo kỳ; TOP 2D hiển thị ngày, hạng kết quả hồi cứu; cập nhật cache. Chưa kết nối RBK hoặc tự bù dữ liệu. Sao lưu JSON trước khi nâng cấp.

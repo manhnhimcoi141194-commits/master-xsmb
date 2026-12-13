@@ -1,0 +1,6 @@
+V6.9.30 PRO – bản hợp nhất thử nghiệm R6 + XIÊN VIP LIVE.
+Giữ dữ liệu localStorage hiện có; triển khai cùng origin để giữ dữ liệu.
+TXT ALL / COPY ALL tại 3D–4D. PP56 mở 4 góc, KHAN D−1 theo ngày nguồn đã chọn, tính từ CSV nội bộ; chưa kết nối RBK.
+XIÊN VIP lịch sử từ 01/12/2026. LIVE giữ số và X2/X3/X4, tổng hợp mở/đóng. Tổng tiền chỉ gồm ledger ĐB và bản ghi xiên thực tế; chưa có nguồn tiền 2D LÊ riêng, không tính khóa test VIP. Không coi tổng là đầy đủ nếu thiếu bản ghi.
+CSV gốc đến 08/12/2026; không bổ sung kết quả chưa xác minh. Kiểm tra cú pháp JS, chưa kiểm thử trình duyệt/điện thoại hoặc LIVE thực tế.
+R1: LIVE cộng các bản ghi xiên cùng loại, giữ số trúng bên ngoài, đánh dấu nháy VIP, tổng hợp thu gọn và báo thiếu nguồn 2D LÊ. X4 bản ghi mới ×250 theo quy ước; bản ghi cũ giữ tỷ lệ đã lưu. PP56 hiển thị số loại và 10 số/dòng, cảnh báo khan 150/250. Chưa có kiểm thử thiết bị, RBK trực tiếp hoặc dữ liệu mới đã xác minh.
