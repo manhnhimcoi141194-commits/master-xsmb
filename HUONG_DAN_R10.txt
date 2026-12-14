@@ -1,0 +1,1 @@
+R10: KHAN PRO seed 13/12/2026, 25 đề, 10 tổng, 10 chạm. Tự tính lại từ kết quả ĐB liên tiếp, không cộng trùng; thiếu ngày thì dừng. Nhập hiệu chỉnh lưu localStorage. PP56 giữ nguyên bốn góc ±1 ±2, V2 mặc định bật. Chưa kiểm thử giao diện điện thoại.

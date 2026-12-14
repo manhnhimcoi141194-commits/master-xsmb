@@ -1,0 +1,1 @@
+R7: sửa phạm vi hàm G7 DAY SIGNAL (đưa vào cùng module royal.js), kết nối kho CSV với theo dõi chu kỳ, không thay rows MASTER hoặc khóa/vốn. Lịch sử ngày 4 và 13 tái tạo theo công thức hiện có, không phải dàn khóa. Ngày 23 chỉ giữ 545 đã xác nhận; các tháng thiếu công thức vẫn đánh dấu thiếu dàn. Đổi cache R7. CSV đến 13/12/2026. Chưa kiểm thử Android.
