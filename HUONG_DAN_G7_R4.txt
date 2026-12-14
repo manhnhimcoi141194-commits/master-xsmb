@@ -1,0 +1,1 @@
+G7: tổng hai chữ số từng giải mod 10, Pascal, R ghép T/A/D, bóng và đảo. Dàn trùng gộp theo tập số trong cùng kỳ; dàn khác giữ riêng. CSV đến 08/12/2026; lịch sử hồi cứu, chưa xác minh độc lập.

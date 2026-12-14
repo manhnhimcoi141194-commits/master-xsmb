@@ -1,0 +1,1 @@
+R5: gộp dàn trùng theo tập số trong cùng kỳ; giữ tất cả dàn nhập tay khác nhau; ảnh xuất gồm từng dàn và từng ngày WIN, thứ, N. CSV giữ nguyên đến 08/12/2026; chưa xác minh nguồn ngoài. Không thay đổi công thức R4.
