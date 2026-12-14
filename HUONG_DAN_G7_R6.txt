@@ -1,0 +1,1 @@
+R6: thêm DAY SIGNAL PRO / ADAPTIVE, PA1 phục dựng, PA2 gốc R5, hợp; thống kê N1–N7, độ phủ, sau WIN/MISS, cửa sổ 6–520 tuần và ALL. CSV đến 13/12/2026. Không thay dàn lưu. Chưa kiểm thử giao diện trình duyệt; chưa xác minh nguồn CSV. Không triển khai FORECAST.
