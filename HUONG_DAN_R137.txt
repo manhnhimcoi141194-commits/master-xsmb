@@ -1,0 +1,2 @@
+R13.7 - bản nâng cấp một phần từ R13.6.
+Đã sửa điều hướng KHAN, nhóm nguồn lọc, V2, bổ sung khan từ CSV, gom lịch sử G7, đổi tên Tổng dàn, chỉnh chữ PNG G7, thêm sửa/xóa/khôi phục từng bản cược. Chưa hoàn tất mọi yêu cầu: lịch sử xiên dạng bảng, báo cáo vốn mới, chọn nhiều bản xóa, đồng bộ lọc tháng toàn app, kiểm thử trình duyệt và LIVE. Sao lưu JSON trước khi cập nhật. Không thay đổi dữ liệu CSV.
