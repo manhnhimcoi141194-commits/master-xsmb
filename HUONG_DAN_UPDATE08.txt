@@ -1,0 +1,11 @@
+ROYAL R13.7 UPDATE 08 — Tối ưu độ mượt từ U07
+- Chuyển tab không dựng lại toàn bộ màn hình; khi dữ liệu/công thức thay đổi vẫn render theo cơ chế cũ.
+- LIVE và tổng hợp vốn chỉ thay DOM khi nội dung thay đổi, bỏ render LIVE sau mọi lần bấm.
+- Lịch sử lô/xiên không vẽ lại nếu dữ liệu không đổi hoặc mục đang ẩn.
+- Cache phép tính khan theo ngày, nguồn lịch sử và seed; cache chỉ trong RAM, không đổi quy tắc.
+- Tra cứu kết quả lịch sử bằng Map, dữ liệu hiện hành vẫn ưu tiên.
+- Tạm dừng một số cập nhật giao diện khi ẩn; giữ thời gian và tự chốt theo cơ chế cũ.
+- Trang trí nền mùa lễ không cố định khi cuộn trên thiết bị cảm ứng.
+- Tăng phiên bản cache U08. Không đổi CSV, không đổi khóa dữ liệu lưu.
+Kiểm thử: Chromium mô phỏng 411x914, mã nội tuyến, kho dữ liệu giả lập, CSV gốc 7643 kỳ, thời điểm kiểm thử cố định trước giờ quay. Bảy tab mở được, không lỗi JavaScript; chuyển tab giữ DOM trang chủ; LIVE mở không có thay đổi DOM con trong 6,5 giây khi dữ liệu không đổi; bảng vốn giữ DOM trong 3,5 giây. Cú pháp JS và ZIP kiểm tra riêng.
+Giới hạn: chưa kiểm tra Android thật, LIVE mạng ngoài, PWA service worker/IndexedDB trên địa chỉ triển khai. Vẫn còn tính toán lớn lúc nạp lần đầu; không cam kết hết giật. Sao lưu JSON trước khi cập nhật, giữ nguyên địa chỉ website và không xóa dữ liệu trình duyệt.

@@ -1,0 +1,6 @@
+UPDATE 09 – NATIVE SCROLL / FIXED ZOOM
+Kế thừa UPDATE 08. Viewport 100%, minimum-scale=1, maximum-scale=1, user-scalable=no.
+Giữ cuộn tự nhiên, không chặn sự kiện touch; CSS touch-action: pan-x pan-y, chống tràn ngang trang, giữ cuộn ngang trong khung riêng.
+Ô nhập văn bản/số trên màn hình cảm ứng có font 16px để giảm tự zoom khi nhập.
+Đổi cache service worker và phiên bản U09. Không đổi CSV, công thức hoặc khóa lưu dữ liệu.
+Kiểm thử: kiểm tra cú pháp JavaScript, đối chiếu tệp nguồn, ZIP. Trình duyệt môi trường làm việc chặn điều hướng; chưa thử cử chỉ trên Android thực tế. Cài đặt trợ năng trình duyệt có thể ghi đè giới hạn zoom.

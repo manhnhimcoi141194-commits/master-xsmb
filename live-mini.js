@@ -4,7 +4,7 @@ const read=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch{retu
 const E=(t,s,c)=>{let e=document.createElement(t);if(s!==undefined)e.textContent=s;if(c)e.className=c;return e};
 const counts=[1,1,2,6,4,6,3,4],labels=['ĐB','G1','G2','G3','G4','G5','G6','G7'];
 const state={}, opened=new Set();
-let totalOpen=false;let partial={},panel=E('details',undefined,'live37'),body=E('div'),date=E('input'),summary=E('summary','♛ ROYAL LIVE');
+let totalOpen=false,lastPaint=null;const ledgerKeys=["royalLedger","royalLoRecordsR11","royalXien.lock.v1","royalLE.lock.v1","royalLE.vip.v1"];let partial={},panel=E('details',undefined,'live37'),body=E('div'),date=E('input'),summary=E('summary','♛ ROYAL LIVE');
 date.type='date';date.value=day();panel.append(summary,date,body);date.onchange=paint;
 const drawWindow=d=>Date.now()>=Date.parse(d+'T18:15:00+07:00')&&Date.now()<Date.parse(d+'T19:00:00+07:00');
 function groups(r){let i=1;return counts.map(n=>{let a=r.slice(i,i+n);i+=n;return a})}
@@ -18,8 +18,9 @@ function vipLive(d,tails,complete){
  if(a.length>=2){const c=(n,k)=>k===2?n*(n-1)/2:n*(n-1)*(n-2)/6;let bar=E('div',undefined,'live37bar');bar.append(E('small','X2: '+(tails.length?c(n,2):'—')+'/'+c(a.length,2)),E('small','X3: '+(tails.length?c(n,3):'—')+'/'+c(a.length,3)),E('small',complete?'Không tính nháy':'Tạm tính · không tính nháy'));section.append(bar)}
  return section;
 }
-function paint(){let d=date.value,r=rows.find(r=>r[0]===d),sample=partial[d],a=r?groups(r):sample?.a||counts.map(n=>Array(n).fill(null)),flat=a.flat().filter(n=>typeof n==='string'&&/^\d{2,5}$/.test(n)),tails=flat.map(n=>n.slice(-2)),le=read('royalLE.lock.v1')[d],p=le?.p||[],hits=n=>tails.filter(t=>t===n).length;summary.textContent='♛ ROYAL LIVE · '+flat.length+'/27'+(!r&&sample?' · '+sample.source:'');
-if(!panel.open)return;
+function paint(){let d=date.value,r=rows.find(r=>r[0]===d),sample=partial[d],a=r?groups(r):sample?.a||counts.map(n=>Array(n).fill(null)),flat=a.flat().filter(n=>typeof n==='string'&&/^\d{2,5}$/.test(n)),tails=flat.map(n=>n.slice(-2)),le=read('royalLE.lock.v1')[d],p=le?.p||[],hits=n=>tails.filter(t=>t===n).length;let heading='♛ ROYAL LIVE · '+flat.length+'/27'+(!r&&sample?' · '+sample.source:'');if(summary.textContent!==heading)summary.textContent=heading;
+if(!panel.open||document.hidden||panel.closest('[hidden]')||!panel.isConnected)return;
+const sig=JSON.stringify([d,r,sample,state[d],window.royalXienVipData?.[d],...ledgerKeys.map(k=>localStorage.getItem(k))]);if(sig===lastPaint)return;lastPaint=sig;
 body.replaceChildren();
 const time=sample?new Date(sample.at).toLocaleTimeString('vi-VN',{timeZone:'Asia/Tokyo',hour12:false})+' giờ Nhật':'';
 let header=E('small',r?'Dữ liệu APP':(sample?'LIVE tạm thời · '+sample.source+' · '+time:'LIVE tạm thời')+(state[d]?' | '+state[d]:''));
@@ -39,12 +40,14 @@ window.royalLiveUpdate=(d,a,source='XosoVNM')=>{
 window.royalLiveState=(d,s)=>{state[d]=s;paint()};
 function mount(){
   let home=document.querySelector('.royalhome'),today=day();
-  if(home&&!home.contains(panel))home.append(panel);
+  if(document.hidden||!home||home.hidden)return;
+  if(!home.contains(panel))home.append(panel);
   if(home&&!home.hidden&&date.value===today&&drawWindow(today)&&!rows.some(r=>r[0]===today)&&!opened.has(today)){
     opened.add(today);panel.open=true;
   }
   paint();
 }
-document.addEventListener('click',()=>setTimeout(mount,100));
+document.addEventListener('click',e=>{if(e.target.closest('.royalnav'))setTimeout(mount,0)});
+document.addEventListener('visibilitychange',mount);window.addEventListener('storage',mount);
 setInterval(mount,3000);mount();
 })();

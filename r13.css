@@ -6,3 +6,14 @@
 .g7-unified .g7-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}.g7-unified .g7-tabs button{min-width:0;padding:8px 2px;font-size:12px}.g7-unified .g7-tabs .active{background:#b89b55;color:#181818}.g7-unified .g7-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0}.g7-unified .g7-grid b{text-align:center;padding:5px 0;border:1px solid #8a7449;border-radius:5px}.g7-unified p{margin:5px 0;overflow-wrap:anywhere}.g7-unified details{margin:6px 0}
 
 .royal-ticket-select-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto auto;gap:4px;align-items:center;border-bottom:1px solid #6c5642;padding:5px 0;font-size:11px}.royal-ticket-select-row button{min-width:0;font-size:11px;padding:5px;margin:0}.royal-ticket-select-row label{margin:0}.royal-ticket-select-row span{overflow-wrap:anywhere}.royal-ticket-select-row input{width:16px;height:16px}.g7-unified [hidden]{display:none!important}
+
+/* U08: mobile scroll performance */
+@media (pointer:coarse){html[data-season] body{background-attachment:scroll!important}}
+
+/* U09: native touch scrolling, fixed viewport scale. Do not intercept touch events. */
+html, body { touch-action: pan-x pan-y; scroll-behavior: auto !important; }
+html { overflow-x: hidden; }
+body { overflow-x: clip; }
+@media (pointer: coarse) {
+  input:not([type]), input[type="text"], input[type="number"], input[type="search"], textarea { font-size: 16px !important; }
+}
