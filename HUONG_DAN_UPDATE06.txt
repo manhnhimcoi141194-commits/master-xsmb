@@ -1,0 +1,11 @@
+MANH JP MB ROYAL — R13.7 UPDATE 06
+Kế thừa trực tiếp UPDATE 05.
+- Một bảng quy tắc tháng theo YYYY-MM và DD, nhập ở Cài đặt.
+- Mặc định lọc tháng tắt; V2 dùng chung trạng thái của bộ lọc V2 trong Cài đặt. Thiết lập này thay thế công tắc V2 độc lập trước đây của PP56.
+- Lọc 6 chạm trước, loại tổng mod 10 sau, dùng 2 chữ số cuối với 3D/4D.
+- Tháng chưa có quy tắc: không mượn quy tắc ngày/tháng khác, giữ dàn gốc và ghi cảnh báo.
+- PA, 2D-A, TOP2D, C+E, PP56, Lọc dàn, dàn nuôi, G7, Pascal và nguồn Ghi Đề dùng chung bảng tháng. G7/Pascal giữ dàn gốc chu kỳ và có dàn lọc theo ngày. TOP giữ hạng gốc.
+- Không sửa vé đã lưu hoặc tự lọc lại vé nhập tay. Không sửa công thức và các tệp chức năng Lô/Xiên.
+- Sửa lỗi thứ tự tải chức năng xuất PNG G7 trước khi dựng giao diện.
+KIỂM THỬ: Node kiểm tra cú pháp mọi JS và các script nội tuyến. Chromium headless với HTML/JS nạp nội tuyến, dữ liệu CSV 45 kỳ cuối trong bộ nhớ, mạng và storage thật mô phỏng: không lỗi JavaScript; đồng bộ công tắc tháng/V2, lọc đuôi 2D, 44 số gốc không đổi, TOP là tập con, quy tắc tháng mới và không mượn quy tắc ngày thiếu, M1–M7 là các tập con liên tiếp. Chưa thử PWA triển khai, LIVE hoặc thao tác lưu trữ thực tế; trình duyệt môi trường chặn điều hướng file://. CSV gốc chỉ đến 13/12/2026, không bổ sung kết quả chưa xác minh.
+Sao lưu JSON trước khi nâng cấp. UPDATE 07 dành cho kiểm thử tích hợp.

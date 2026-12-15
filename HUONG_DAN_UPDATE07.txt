@@ -1,0 +1,31 @@
+MANH JP MB ROYAL — R13.7 UPDATE 07
+15/12/2026 — gói tích lũy từ UPDATE 06, có sửa mã và kiểm thử cục bộ.
+
+SỬA TRONG U07
+- Tra cứu kết quả vé từ dữ liệu hiện hành và kho lịch sử, kiểm tra đúng cấu trúc 27 giải.
+- Lịch sử vé: hiện số mục, trạng thái, sửa, chi tiết và tích chọn ngay ngoài; tổng tiền thu gọn.
+- Khôi phục vé có kiểm tra thay đổi thùng rác, hoàn tác dữ liệu nếu ghi lỗi, xóa kết quả xiên cũ để tính lại. Không tự mở lại chuỗi chão vốn đã dừng.
+- Đồng bộ ledger và bản ghi lô khi localStorage thay đổi ở tab khác.
+- G7: bỏ hàm giao diện trùng, thống nhất tab, lịch sử tải 20 tuần/lần, không lặp tuần hiện tại.
+- Tỷ lệ xiên 4 dự phòng 250; giữ tỷ lệ đã lưu của vé cũ.
+- Cache U07, khớp phiên bản các tệp đã thay đổi, thêm SVG logo.
+
+KIỂM THỬ ĐÃ THỰC HIỆN
+- 25 tệp JavaScript + 3 khối script HTML: node --check đạt.
+- Tất cả tệp HTML tham chiếu và danh sách cache có trong gói; không thiếu đường dẫn.
+- CSV nguyên byte so với U06: 7.643 kỳ, đến 13/12/2026.
+- Chromium headless, màn hình 411 x 914, HTML/CSS/JS nạp nội tuyến; dữ liệu lưu mô phỏng, không mạng ngoài.
+- Mở 7 tab: không lỗi JS.
+- Dữ liệu vé mẫu (2 đề, 1 lô, 1 xiên): vốn 33.000, WIN 1.322.000, lãi 1.289.000 VND.
+- Tích theo ngày, xóa 4 vé, thùng rác 4, khôi phục 1 vé, thùng rác 3.
+- KHAN độc lập; PP56 thử đầu vào 12: M1 từ 90 xuống 70 sau bật loại khan, 24 số đạt ngưỡng được chọn trên tập 100 số; M7 là tập con M1. Đây là thử nghiệm chức năng, không phải kiểm định dự báo.
+- G7: đổi Dàn 1/Tổng dàn, một mục lịch sử và một mục xuất PNG; cửa sổ preview có canvas, nút Đóng/Lưu PNG.
+- TOP LÔ: có lịch sử Xiên VIP, chọn tháng, Bảng vàng, lịch sử tháng, Thống kê theo thứ tự.
+- Lọc tháng: kiểm tra 2D/3D/4D theo đuôi, tháng thiếu quy tắc không mượn tháng cũ, công tắc tháng/V2 đồng bộ.
+- Không lỗi JavaScript trong các thao tác trên.
+
+GIỚI HẠN
+Môi trường chặn điều hướng HTTP/HTTPS thực, IndexedDB và service worker chưa kiểm chứng trên origin triển khai. Không kiểm thử LIVE Minh Ngọc, cài PWA Android, tải PNG vào bộ nhớ điện thoại, toàn bộ trường hợp sửa/khôi phục chão vốn, hoặc nâng cấp trên thiết bị có dữ liệu thật. Chưa xác minh độc lập kết quả xổ số trong CSV. Không tuyên bố kiểm thử sản xuất 100%.
+
+CÀI ĐẶT
+Xuất JSON sao lưu từ APP đang dùng trước khi thay file. Giữ cùng địa chỉ website/origin để dữ liệu localStorage/IndexedDB hiện hữu không bị tách. Thay toàn bộ tệp website bằng nội dung ZIP, không chỉ index.html. Mở lại APP, kiểm tra cập nhật và phiên bản U07, kiểm tra số vé, vốn và lịch sử trước khi sử dụng. Không xóa dữ liệu trình duyệt. Gói không chứa dữ liệu cá nhân đang lưu trên điện thoại, chỉ chứa nguồn APP và dữ liệu CSV có sẵn.

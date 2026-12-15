@@ -1,0 +1,8 @@
+ROYAL PRO R13.7 UPDATE 05 — KHAN PRO & PP56
+Kế thừa UPDATE 04, giữ nguyên CSV, công thức gốc PP56 và khóa lưu trữ.
+- Dùng lịch sử CSV/Archive và các kỳ kết quả cục bộ; bảo toàn dữ liệu khan nhập tay đã lưu. D-1 theo ngày dàn được chọn. Khi thiếu kỳ, giữ ngày dữ liệu gần nhất và cảnh báo; không tự tăng khan khi thiếu kết quả.
+- Bỏ ngưỡng chọn ngày, mặc định loại khan >=150 ngày. Tích để loại, bỏ tích để giữ, lựa chọn thủ công được giữ khi dữ liệu đổi. Dữ liệu chưa rõ không tự loại.
+- Cập nhật lại M1–M7 theo thứ tự và cập nhật giao diện LỌC DÀN PRO khi dữ liệu khan đổi. Sửa trùng tên hàm calc ở mục so sánh.
+- Kiểm thử Node: 100/100 số có dữ liệu đến 13/12/2026 trong gói, 24 số >=150 theo dữ liệu gói và mốc khan cũ; kiểm tra ngưỡng, tích/bỏ tích, ngày quá khứ, thiếu kỳ, tính liên thông 7 mức trên dữ liệu thử. Cú pháp tất cả tệp JS đạt.
+- Không xác minh độc lập kết quả xổ số/mốc khan. Chromium chặn truy cập máy chủ cục bộ (ERR_BLOCKED_BY_ADMINISTRATOR), chưa kiểm thử UI/LIVE thực tế. UPDATE 06–07 chưa triển khai.
+- Sao lưu JSON trước khi thay phiên bản.
