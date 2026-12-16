@@ -17,3 +17,9 @@ body { overflow-x: clip; }
 @media (pointer: coarse) {
   input:not([type]), input[type="text"], input[type="number"], input[type="search"], textarea { font-size: 16px !important; }
 }
+
+/* U10: limit repaint-heavy decorative effects on touchscreens. */
+@media (pointer:coarse) {
+ html[data-season] body {background-attachment:scroll!important;}
+ .royalnav, .r5-header {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+}

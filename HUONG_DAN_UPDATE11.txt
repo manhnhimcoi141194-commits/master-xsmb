@@ -1,0 +1,7 @@
+ROYAL PRO R13.7 U11 - MONTH SMOOTH
+Nền: U10 PERFORMANCE. Tối ưu thao tác bật/tắt bộ lọc tháng.
+- Cache xếp hạng theo nội dung dòng, giữ nguyên thứ tự và công thức. Cache ngày kế tiếp, tính bộ loại V2 một lần mỗi lần lọc; cache tập đuôi hợp lệ theo quy tắc tháng.
+- Bỏ một lượt dựng lịch sử bị ghi đè trong render, tránh refreshFilter/paint lặp khi PP56 đã phát sự kiện, tránh ghi localStorage nếu không đổi.
+- Lịch sử G7 nạp trang đầu khi mở, giữ lựa chọn dàn và chu kỳ khi render lại.
+- Giữ nguyên các khóa dữ liệu, CSV, worker U10 và giới hạn zoom. Không sửa công thức, số cược hay kết quả.
+Kiểm tra: node --check toàn bộ JS + inline scripts; đối chiếu U10/U11 100 kỳ CSV (TOP rank, OFF/V2/V3.2/V4), 31 ngày tháng 12 x 2D/3D/4D, tháng chưa có quy tắc: khớp. Benchmark Node phép tính lặp (cache đã nóng) U10 5829 ms, U11 45 ms; không phải thời gian thao tác trên Android. Chromium không truy cập được localhost (ERR_BLOCKED_BY_ADMINISTRATOR). Chưa kiểm thử tương tác thực tế/PWA/LIVE. Sao lưu JSON trước nâng cấp.

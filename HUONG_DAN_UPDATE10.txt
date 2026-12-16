@@ -1,0 +1,5 @@
+UPDATE 10 – PERFORMANCE
+Từ U09. Chuyển tính thống kê LE và PA30/365 sang Web Worker, giữ nguyên hàm tính. Có fallback nếu Worker không dùng được. Kiểm tra thay đổi dữ liệu qua sự kiện và kiểm tra dự phòng 15 giây. Giảm cập nhật DOM trang chủ. Giữ viewport và cuộn U09. Không đổi CSV, khóa lưu hoặc logic chốt.
+Worker chỉ nhận 1185 kỳ gần nhất (1095 kỳ tính và 90 kỳ đầu vào), đối chiếu cả hai bộ máy với toàn bộ 7643 kỳ cho kết quả JSON giống hệt. Dữ liệu lịch sử đầy đủ vẫn nằm trong APP.
+Kiểm thử: Node VM chạy handler worker, đối chiếu chính xác kết quả LE và PA với hàm gốc trên 7643 kỳ; kiểm tra cửa sổ 1185 kỳ cho kết quả giống hệt; kiểm tra cú pháp toàn bộ JS ngoài và 3 script nội tuyến; xác nhận CSV không thay đổi.
+Giới hạn: Chromium chặn điều hướng localhost (ERR_BLOCKED_BY_ADMINISTRATOR), chưa kiểm thử Web Worker/PWA trên trình duyệt triển khai hay độ mượt Android. Không xóa dữ liệu website; sao lưu JSON trước khi cập nhật.
