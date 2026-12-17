@@ -1,0 +1,2 @@
+U19 FULL SYSTEM CHECK
+16 service worker mock tests PASS; 27 JS and 3 inline scripts syntax PASS; 39 precache resources exist; 30 HTML references matched; 26 unique static IDs; 7643 CSV rows with 28 fields; 96 original files unchanged byte-for-byte. Only index.html, royal.js (version label only) and sw.js changed. Chromium about:blank timed out; Android and real browser UI not tested. No new lottery data or formulas. Old unscoped caches retained to avoid deleting other installations. App shell cache-first; updates via service worker install; CSV network-first.

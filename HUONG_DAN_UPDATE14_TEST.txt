@@ -1,0 +1,3 @@
+ROYAL PRO R13.7 U14 TEST – SMART RENDER
+Nền U13. Chỉ hoãn dựng lịch sử tổng hợp cho đến khi vùng lịch sử hiển thị, dùng dữ liệu mới nhất; phần chi tiết từng dòng được tạo một lần khi mở. Xuất PNG tiếp tục tính đầy đủ ngay khi yêu cầu. Không thay đổi CSV, công thức, khóa lưu, tỷ lệ xiên hay dữ liệu cược.
+Kiểm thử Node mô phỏng DOM và sự kiện: xem TEST_U14.txt. Chưa kiểm thử Android thực tế. Sao lưu JSON trước khi dùng.

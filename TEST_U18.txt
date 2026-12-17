@@ -1,0 +1,21 @@
+PASS legacy plain JSON round trip
+PASS default preserves conflicting keys
+PASS explicit replace only listed keys
+PASS identical no writes
+PASS reject invalid null
+PASS reject invalid []
+PASS reject invalid {}
+PASS reject invalid {"foo":"1"}
+PASS reject invalid {"royalLedger":[]}
+PASS reject invalid {"royalLedger":"{"}
+PASS reject invalid {"royalLedger":"{}"}
+PASS reject invalid {"royalXien.lock.v1":"[]"}
+PASS reject invalid {"__proto__":"x"}
+PASS rollback simulated write failure 1
+PASS rollback simulated write failure 2
+PASS rollback simulated write failure 3
+PASS rollback newly added key
+PASS no data deletion or unrelated import
+18 tests passed
+
+PASS: tất cả JavaScript và script nội tuyến qua node --check; chỉ sửa index.html, r13-ui.js, sw.js và thêm mô-đun data-protection.js cùng tài liệu. Không đổi CSV, thuật toán, khóa lưu trữ hoặc tỷ lệ. Không kiểm thử UI Android thực tế.

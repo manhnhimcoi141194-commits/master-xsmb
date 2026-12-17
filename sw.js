@@ -1,5 +1,29 @@
-const CACHE='master-manh-jp-mb-royal-v6-9-30-pro-r137-step11';
-const ASSETS=['./stats-worker.js?v=6930u10','./assets/royal-vietnam.svg','./g7-export.js?v=6930u06','./record-edit.js?v=6930u07','./filter-pro.js?v=6930u06','./r133.js?v=6930u11','./r13-finish.js?v=6930u06','./r13.css?v=6930u10','./r13-ui.js?v=6930u11','./capital-sync.js?v=6930u08','./lo-r11.js?v=6930u08','./pro29.js?v=6930u10','./ticket-history.js?v=6930u07','./assets/tet-mai.svg','./assets/tet-quat.svg','./assets/tet-banh.svg','./index.html','./assets/Italianno-Regular.ttf','./compact.css?v=6930', './png-season.js?v=133','./royal.js?v=6930u11','./lock-window.js?v=1', './frequency.js?v=6913', './compact.js?v=6913', './pa-top.js?v=6930u10', './xien.js?v=6930u08', './le-engine.js?v=1', './le-ui.js?v=6930u10', './analytics.js?v=6930u10', './live-source.js?v=1', './upgrade.js?v=6930u08', './live-mini.js?v=6930u08', './final-ui.js?v=6930u10', './compact.css', './xsmb.csv', './manifest.webmanifest?v=6929', './icon-192-v6929.png', './icon-512-v6929.png'];
-self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS.map(p=>new Request(p,{cache:'reload'})));await self.skipWaiting();})()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('master-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
-self.addEventListener('fetch',event=>{const r=event.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin||!u.pathname.startsWith(new URL(self.registration.scope).pathname))return; if(r.mode!=='navigate'&&!ASSETS.some(p=>new URL(p,self.registration.scope).pathname===u.pathname))return;event.respondWith((async()=>{const c=await caches.open(CACHE);try{const res=await fetch(r,{cache:'no-store'});if(res.ok){await c.put(r,res.clone());return res;}throw Error('HTTP '+res.status);}catch(e){return await c.match(r)|| (r.mode==='navigate'?await c.match(new URL('./index.html',self.registration.scope).href):undefined)||Response.error();}})());});
+// U21: scope-specific cache, coherent app shell, fresh CSV when online.
+const PREFIX='royal-app:'+self.registration.scope+':';
+const CACHE=PREFIX+'r137-step21';
+const ASSETS=['./stats-worker.js?v=6930u10','./assets/royal-vietnam.svg','./g7-export.js?v=6930u06','./record-edit.js?v=6930u07','./filter-pro.js?v=6930u06','./r133.js?v=6930u11','./r13-finish.js?v=6930u06','./r13.css?v=6930u17','./data-protection.js?v=6930u18','./r13-ui.js?v=6930u18','./capital-sync.js?v=6930u08','./lo-r11.js?v=6930u08','./pro29.js?v=6930u10','./ticket-history.js?v=6930u07','./assets/tet-mai.svg','./assets/tet-quat.svg','./assets/tet-banh.svg','./index.html','./assets/Italianno-Regular.ttf','./compact.css?v=6930', './png-season.js?v=133','./royal.js?v=6930u19','./lock-window.js?v=6930u13', './frequency.js?v=6913', './compact.js?v=6913', './pa-top.js?v=6930u10', './xien.js?v=6930u12', './le-engine.js?v=1', './le-ui.js?v=6930u10', './analytics.js?v=6930u16', './live-source.js?v=1', './upgrade.js?v=6930u13', './live-mini.js?v=6930u13', './final-ui.js?v=6930u10', './compact.css', './xsmb.csv', './manifest.webmanifest?v=6929', './icon-192-v6929.png', './icon-512-v6929.png'];
+const scope=new URL(self.registration.scope);
+const entry=new URL('./index.html',scope).href;
+const assetURLs=new Set(ASSETS.map(p=>new URL(p,scope).href));
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const c=await caches.open(CACHE);await c.addAll(ASSETS.map(p=>new Request(new URL(p,scope).href,{cache:'reload'})));
+})()));
+self.addEventListener('message',event=>{if(event.data?.type==='ROYAL_ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting());});
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==CACHE)await caches.delete(k);
+ await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+ const r=event.request,u=new URL(r.url);
+ if(r.method!=='GET'||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;
+ const appNav=r.mode==='navigate'&&(u.pathname===scope.pathname||u.pathname===new URL(entry).pathname);
+ if(!appNav&&!assetURLs.has(u.href))return;
+ event.respondWith((async()=>{
+  const c=await caches.open(CACHE),key=appNav?entry:r;
+  // Keep the HTML and its versioned resources from the same install. CSV stays network-first.
+  const freshData=u.pathname===new URL('./xsmb.csv',scope).pathname;
+  if(!freshData){const hit=await c.match(key);if(hit)return hit;}
+  try{const res=await fetch(r,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);try{await c.put(key,res.clone());}catch{}return res;}
+  catch(e){return await c.match(key)||Response.error();}
+ })());
+});

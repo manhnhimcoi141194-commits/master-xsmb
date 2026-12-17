@@ -1,0 +1,4 @@
+U20 – PRO STABLE CANDIDATE (RC, chưa nghiệm thu Android)
+Nền: U19. Chỉ thay đổi index.html và sw.js: không tự tải lại khi kiểm tra cập nhật; bản PWA mới chờ kích hoạt, người dùng xác nhận trước khi tải lại. Gộp các lần kiểm tra trùng nhau. Giữ nguyên 99 tệp U19, gồm dữ liệu, khóa lưu trữ và logic tính toán.
+Cài đặt: sao lưu JSON, triển khai toàn bộ ZIP tại đúng địa chỉ cũ. Khi nâng từ U19, lưu nội dung đang nhập, đóng tất cả cửa sổ APP rồi mở lại để worker mới kích hoạt. Từ U20, dùng nút Kiểm tra cập nhật APP và xác nhận khi có bản mới. Không xóa dữ liệu trang.
+Chưa kiểm thử trên điện thoại thực tế. Không phải bản STABLE chính thức.

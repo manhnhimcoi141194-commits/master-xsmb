@@ -1,5 +1,5 @@
 (()=>{
-const day=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date());
+const dayFormatter=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'});const day=()=>dayFormatter.format(new Date());
 const read=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch{return {}}};
 const E=(t,s,c)=>{let e=document.createElement(t);if(s!==undefined)e.textContent=s;if(c)e.className=c;return e};
 const counts=[1,1,2,6,4,6,3,4],labels=['ĐB','G1','G2','G3','G4','G5','G6','G7'];

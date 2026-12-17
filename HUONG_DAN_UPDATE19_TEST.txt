@@ -1,0 +1,2 @@
+U19 – FULL SYSTEM CHECK (TEST)
+Nhãn phiên bản đồng bộ U19. Cache riêng theo đường dẫn triển khai. Giữ HTML/JS cùng bộ cache; CSV ưu tiên mạng. Không xóa cache cũ không xác định được đường dẫn. Cần triển khai toàn bộ ZIP, không chỉ index.html. Giữ nguyên địa chỉ APP để giữ localStorage; sao lưu JSON trước cập nhật. Chưa kiểm thử Android thực tế.

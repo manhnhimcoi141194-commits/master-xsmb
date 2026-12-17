@@ -1,0 +1,3 @@
+ROYAL PRO R13.7 U16 – MEMORY OPTIMIZATION TEST
+Nền: U15. Giới hạn cache LRU dữ liệu tính lại được: ngày 512, PA 256, ranking 256, quy tắc tháng 128. Xóa biến giữ bản sao chữ ký thống kê không dùng. URL Blob xuất XSMB_data.json được giải phóng sau 60 giây. Không đổi dữ liệu gốc, công thức, mã xiên, khóa lưu. Cache service worker step16.
+Kiểm thử: xem TEST_U16.txt. Sao lưu JSON trước khi nâng cấp. Chưa kiểm thử Android thực tế.

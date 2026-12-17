@@ -23,3 +23,17 @@ body { overflow-x: clip; }
  html[data-season] body {background-attachment:scroll!important;}
  .royalnav, .r5-header {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 }
+
+/* U17: native scrolling; isolate paint only in already-clipped scrollports. */
+@media (pointer: coarse) {
+  .r5-day-scroll, .xien-panel .xp { contain: paint; }
+  .r5-day-scroll { overscroll-behavior-x: contain; }
+  .v59dialog[open] .v59scroll, .ticket-detail[open], .ticket-popup[open] > div {
+    overscroll-behavior-y: contain;
+  }
+  /* Keep seasonal ornaments; bound the gradient to a viewport-sized region. */
+  html[data-season=tet] body {
+    background-size:105px auto,95px auto,95px auto,100% 100vh!important;
+    background-position:left top,right bottom 70px,left bottom 70px,center top!important;
+  }
+}

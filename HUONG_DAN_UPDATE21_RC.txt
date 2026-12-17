@@ -1,0 +1,20 @@
+U21 – ANDROID FINAL CHECK / RC
+Nền: U20. Chỉ đổi nhãn bản phát hành và tên cache PWA. Không đổi logic nghiệp vụ, công thức, CSV hoặc khóa lưu trữ. Bổ sung bộ kiểm tra tích hợp và checklist nghiệm thu dưới đây.
+
+TRƯỚC KHI NÂNG CẤP
+1. Xuất JSON từ bản đang dùng; lưu một bản ngoài trình duyệt.
+2. Triển khai ZIP đầy đủ tại cùng URL/đường dẫn. Không xóa dữ liệu trang. Lưu nội dung đang nhập rồi xác nhận cập nhật.
+
+NGHIỆM THU TRÊN ANDROID (chưa thực hiện)
+[ ] Khởi động lần đầu khi online; màn hình chính hiển thị U21 RC.
+[ ] Đóng/mở APP; kiểm tra mở offline sau khi cache hoàn thành.
+[ ] Vuốt nhanh theo chiều dọc; cuộn ngang bảng; không có cuộn lan nền ngoài ý muốn.
+[ ] Bật/tắt lọc tháng nhiều lần, chuyển tab; kiểm tra giao diện và trạng thái bộ lọc.
+[ ] Kiểm tra dữ liệu lịch sử trước/sau nâng cấp không mất hoặc thay đổi.
+[ ] Kiểm tra mở chi tiết lịch sử, xuất PNG/JSON và tải tệp.
+[ ] Trên bản thử riêng, nhập lại JSON đã sao lưu và kiểm tra không ghi đè ngoài ý muốn.
+[ ] Đưa APP xuống nền, mở lại; kiểm tra cập nhật không tự tải lại màn hình đang nhập.
+[ ] Kiểm tra trên phiên bản Chrome và Android của thiết bị thật.
+Nếu có lỗi, ghi tên tab, bước tái hiện, phiên bản Android/Chrome và ảnh màn hình. Giữ lại U20 và JSON dự phòng. Không gọi U21 là STABLE trước khi nghiệm thu.
+
+Kiểm tra tự động từ thư mục gốc: python tests/test_u21_static.py; node tests/test_u21_update.cjs.

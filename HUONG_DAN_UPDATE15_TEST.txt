@@ -1,0 +1,3 @@
+ROYAL PRO R13.7 U15 – ULTRA MONTH FILTER TEST
+Nền: U14 SMART RENDER. Cache bộ theo nhóm và dàn PA gốc theo nội dung dòng; lấy giá trị bộ lọc một lần cho mỗi lượt lọc; lập chỉ mục ngày nguồn cho thống kê lịch sử. Không cache kết quả lọc tháng, luôn dùng quy tắc tháng hiện hành. Giữ nguyên công thức, dữ liệu CSV, khóa lưu, tỷ lệ xiên và các tệp JS ngoài.
+Kiểm thử: xem TEST_U15.txt. Chưa xác nhận trên Android thực tế; sao lưu JSON trước khi nâng cấp.

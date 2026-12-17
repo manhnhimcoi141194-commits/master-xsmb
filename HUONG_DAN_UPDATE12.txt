@@ -1,0 +1,5 @@
+ROYAL PRO R13.7 U12 – X4 188
+Nền: U11 MONTH SMOOTH. Chỉ đổi tỷ lệ xiên 4 cho vé mới: ×250 → ×188. X2 ×17, X3 ×65 không đổi.
+Vé cũ giữ rate và kết quả đã lưu; fallback lịch sử thiếu rate vẫn ×250. Không đổi khóa lưu trữ, CSV, công thức khác.
+Cập nhật cache PWA và version xien.js. Sao lưu JSON trước khi nâng cấp.
+Kiểm thử: cú pháp JS/inline, kiểm tra tỷ lệ và đối chiếu các byte không thay đổi. Chưa kiểm thử Android thực tế.

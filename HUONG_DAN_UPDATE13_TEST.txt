@@ -1,0 +1,5 @@
+ROYAL PRO R13.7 U13 TEST – LIGHT RUNTIME
+Nền U12 X4 188, giữ nguyên CSV, xien.js, công thức và khóa lưu.
+Tái sử dụng bộ định dạng ngày giờ tại bốn module; không thay đổi múi giờ và mốc khóa. Cache-first chỉ với URL JS/CSS có version nằm trong danh sách precache; index và CSV vẫn network-first và fallback offline.
+Kiểm thử Node: 8395 đối chiếu ngày giờ U12/U13; kiểm thử service worker mô phỏng cache/network/offline; kiểm tra cú pháp toàn bộ JS và 3 script inline; xác nhận tất cả tệp precache tồn tại. Benchmark 4000 lần định dạng ngày: 287.5 ms → 5.0 ms trong Node, không phải độ trễ UI Android.
+Chromium bị chặn ERR_BLOCKED_BY_ADMINISTRATOR. Chưa kiểm thử trình duyệt/PWA/Android thực tế. Đây là bản thử nghiệm, không phải bản phát hành ổn định. Sao lưu JSON trước khi dùng; giữ U12 để quay lại.

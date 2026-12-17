@@ -1,6 +1,6 @@
 /* Independent, immutable pre-draw snapshots and API adapter. */
 (()=>{
-const $=id=>document.getElementById(id), E=(t,s)=>{let e=document.createElement(t);if(s!==undefined)e.textContent=s;return e}, B=(s,f)=>{let e=E('button',s);e.onclick=f;return e}, unique=a=>[...new Set(a)].sort(), key='royalCEHistory6913', nowDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()), cutoff=d=>Date.parse(d+'T18:15:00+07:00');
+const $=id=>document.getElementById(id), E=(t,s)=>{let e=document.createElement(t);if(s!==undefined)e.textContent=s;return e}, B=(s,f)=>{let e=E('button',s);e.onclick=f;return e}, unique=a=>[...new Set(a)].sort(), key='royalCEHistory6913', nowDayFormatter=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}), nowDay=()=>nowDayFormatter.format(new Date()), cutoff=d=>Date.parse(d+'T18:15:00+07:00');
 const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'{}')}catch{return {}}}, write=x=>localStorage.setItem(key,JSON.stringify(x));
 const keys=['3D C','3D E','3D HỢP C+E','4D C','4D E','4D HỢP C+E'];
 const extraKeys=royal4Modes.slice(1);

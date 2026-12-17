@@ -1,0 +1,2 @@
+ROYAL R13.7 U17 – ULTRA SMOOTH SCROLL TEST
+Nền U16. CSS riêng cho thiết bị cảm ứng: cô lập vùng vẽ của hai khung cuộn đã có overflow; hạn chế cuộn ngang lan ra ngoài ở bảng điểm; hạn chế cuộn dọc lan ra nền khi mở khung xem PNG/vé; giới hạn nền gradient Tết theo chiều cao viewport, giữ họa tiết. Không đổi sự kiện chạm, viewport, công thức, dữ liệu, khóa lưu, hay mã xiên. Cache step17. Chưa xác nhận FPS hoặc giao diện Android thực tế. Sao lưu JSON trước khi nâng cấp.

@@ -1,0 +1,25 @@
+U21 RC — kiểm thử tự động thực chạy
+PASS unique HTML IDs: 26
+PASS mobile viewport retained
+PASS HTML resource references: 30
+PASS precache coverage: 39
+PASS manifest and icon dimensions
+PASS JS syntax: 27 external and 3 inline
+PASS CSV shape, dates, digits: 7643 rows; last 2026-12-13
+PASS release identifiers
+PASS unchanged payout constant
+PASS no update does not reload
+PASS cancel preserves current page
+PASS confirm activates then reloads
+PASS other tab update requires confirmation
+PASS first install does not reload
+PASS offline error preserves page
+PASS concurrent checks deduplicate
+PASS install caches 39 assets without auto activate
+PASS activation only on explicit message
+PASS scoped cleanup only
+TOTAL 10
+
+Đối chiếu U20: 102 tệp giữ nguyên từng byte; chỉ đổi nhãn và cache trong ['index.html', 'sw.js'].
+SHA256 CSV: 2855992ae50797ba5fc295eb56f8332b4214f3419c424c4c74db2a73b6f1bee7
+Chromium headless timeout 7 giây tại about:blank; chưa chạy giao diện APP, chưa đo FPS hoặc RAM, chưa nghiệm thu Android.
