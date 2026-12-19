@@ -192,7 +192,23 @@ function test9(base,input){
 }
 
 
-function build(input){let base=setup(input),v8=new Map(learn8(base,input).map(t=>[t.date,t.p])),v9=new Map(test9(base,input).map(t=>[t.date,t.p]));return base.map(t=>{let v=combine7(t).p, b=t.results[0].old[1].p, st=t.results[1].old[1].p,z=input.find(r=>r[0]===t.date)?.slice(1).map(n=>n.slice(-2));let top4=t.results[2].cand[2].p.slice(),v11=v.slice(),j=v11.indexOf(st[0]),n=t.le[3];if(j>=2&&n&&!v11.includes(n))v11[j]=n;let stl=v[1]!==st[1]?[v[1],st[1]]:st.slice(),extra=top4.find(n=>!v.includes(n)),five=extra?[...v,extra]:v.slice();return {date:t.date,z,vip:t.vip,le:t.le,compare:[v8.get(t.date),v9.get(t.date)],lo:[b,st,v],xi:[v,uniq([...v,...t.le]),uniq([...t.vip,...t.le])],trial:{btl:[st[1]],stl,v11,top4,five}}})}
+// H6.1: votes across V7, V11 and TOP4; ties use DISTINCT hit-days in 30 prior draws.
+function build(input){
+ let base=setup(input),v8=new Map(learn8(base,input).map(t=>[t.date,t.p])),v9=new Map(test9(base,input).map(t=>[t.date,t.p]));
+ let dateIndex=new Map(input.map((r,i)=>[r[0],i]));
+ return base.map(t=>{
+  let v=combine7(t).p,b=t.results[0].old[1].p,st=t.results[1].old[1].p,di=dateIndex.get(t.date),z=di==null?undefined:input[di].slice(1).map(n=>n.slice(-2));
+  let top4=t.results[2].cand[2].p.slice(),v11=v.slice(),j=v11.indexOf(st[0]),n=t.le[3];if(j>=2&&n&&!v11.includes(n))v11[j]=n;
+  let stl=v[1]!==st[1]?[v[1],st[1]]:st.slice(),btl=[st[1]],extra=top4.find(n=>!v.includes(n)),five=extra?[...v,extra]:v.slice();
+  let hopWide=uniq([...v,...v11,...top4,...btl,...stl,...five]),sources=[v,v11,top4],f={};
+  // For a future date, use the last 30 completed draws. For any historical date, exclude that date.
+  let end=di==null?input.findIndex(r=>r[0]>=t.date):di;if(end<0)end=input.length;
+  for(let r of input.slice(Math.max(0,end-30),end)){for(let x of uniq(r.slice(1).map(n=>n.slice(-2))))f[x]=(f[x]||0)+1}
+  let vote=n=>sources.reduce((a,s)=>a+Number(s.includes(n)),0);
+  let hop6=hopWide.slice().sort((x,y)=>vote(y)-vote(x)||(f[y]||0)-(f[x]||0)||hopWide.indexOf(x)-hopWide.indexOf(y)).slice(0,6);
+  return {date:t.date,z,vip:t.vip,le:t.le,compare:[v8.get(t.date),v9.get(t.date)],lo:[b,st,v],xi:[v,uniq([...v,...t.le]),uniq([...t.vip,...t.le])],trial:{btl,stl,v11,top4,five,hopWide,hop6}}
+ })
+}
 function calc(r,a,k){let h=a.map(n=>r.z?.filter(x=>x===n).length||0),win=a.filter((n,i)=>h[i]),sets=k?comb(a,k):[],won=k?comb(win,k):[],net=k&&sets.length?200000*(won.length*[0,0,17,65,188][k]/sets.length-1):null;return {h,win,sets,won,net,total:h.reduce((s,n)=>s+n,0)}}
 
 self.onmessage=e=>{try{self.postMessage({data:build(e.data)})}catch(err){self.postMessage({error:err.message})}};
