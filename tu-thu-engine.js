@@ -192,7 +192,7 @@ function test9(base,input){
 }
 
 
-function build(input){let base=setup(input),v8=new Map(learn8(base,input).map(t=>[t.date,t.p])),v9=new Map(test9(base,input).map(t=>[t.date,t.p]));return base.map(t=>{let v=combine7(t).p, b=t.results[0].old[1].p, st=t.results[1].old[1].p,z=input.find(r=>r[0]===t.date)?.slice(1).map(n=>n.slice(-2));return {date:t.date,z,compare:[v8.get(t.date),v9.get(t.date)],lo:[b,st,v],xi:[v,uniq([...v,...t.le]),uniq([...t.vip,...t.le])]}})}
+function build(input){let base=setup(input),v8=new Map(learn8(base,input).map(t=>[t.date,t.p])),v9=new Map(test9(base,input).map(t=>[t.date,t.p]));return base.map(t=>{let v=combine7(t).p, b=t.results[0].old[1].p, st=t.results[1].old[1].p,z=input.find(r=>r[0]===t.date)?.slice(1).map(n=>n.slice(-2));return {date:t.date,z,vip:t.vip,le:t.le,compare:[v8.get(t.date),v9.get(t.date)],lo:[b,st,v],xi:[v,uniq([...v,...t.le]),uniq([...t.vip,...t.le])]}})}
 function calc(r,a,k){let h=a.map(n=>r.z?.filter(x=>x===n).length||0),win=a.filter((n,i)=>h[i]),sets=k?comb(a,k):[],won=k?comb(win,k):[],net=k&&sets.length?200000*(won.length*[0,0,17,65,188][k]/sets.length-1):null;return {h,win,sets,won,net,total:h.reduce((s,n)=>s+n,0)}}
 
 self.onmessage=e=>{try{self.postMessage({data:build(e.data)})}catch(err){self.postMessage({error:err.message})}};
