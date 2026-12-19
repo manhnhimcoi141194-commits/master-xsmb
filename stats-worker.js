@@ -3,7 +3,7 @@ var module={exports:null};
 importScripts('./le-engine.js?v=1');
 const computeLE=module.exports;
 module.exports=null;
-importScripts('./pa-top.js?v=6930u10');
+importScripts('./pa-top.js?v=6930u22');
 const computePA=module.exports;
 self.onmessage=({data:{id,all}})=>{
  try { const le=computeLE(all), pa=computePA(all); self.postMessage({id,le,pa}); }

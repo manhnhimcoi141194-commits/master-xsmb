@@ -37,3 +37,7 @@ body { overflow-x: clip; }
     background-position:left top,right bottom 70px,left bottom 70px,center top!important;
   }
 }
+
+/* U22.1: selected result panel, wraps naturally on narrow Android screens. */
+.ce-filter-result{margin:8px 0;padding:10px;border:1px solid #665336;border-radius:12px}.ce-filter-result strong{display:block;color:#e9cb88;margin-bottom:7px}.ce-filter-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:6px 0}.ce-filter-grid b{display:block;text-align:center;min-width:0;border:1px solid #665336;border-radius:7px;padding:6px 1px;background:#292318;color:#f1d795;font-size:clamp(15px,4.6vw,23px);font-variant-numeric:tabular-nums}.ce-filter-grid small{grid-column:1/-1}.ce-filter-result button{width:100%;margin:6px 0 3px}.ce-filter-result small{display:block;color:inherit;overflow-wrap:anywhere;line-height:1.4}.royal-light .ce-filter-grid b{background:#f5ecd7;color:#674d20}@media(max-width:350px){.ce-filter-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.ce-filter-result [hidden]{display:none!important}
