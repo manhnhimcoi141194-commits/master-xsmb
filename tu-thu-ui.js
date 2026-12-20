@@ -40,6 +40,29 @@ hopBox.className='u2411-hopbox';top.append(E('h3','♛ TỨ THỦ LÔ PRO'),main
 const panel=E('section'),grid=E('div'),detail=E('div'),status=E('small'),footer=E('small'),hopLive=E('div');
 panel.className='u241-score u243-live';detail.className='u241-detail';footer.className='u242-total';hopLive.className='u2411-hop-live';panel.append(E('h3','ROYAL LIVE SCORE'),status,grid,footer,detail,hopLive);grid.className='u247-live-grid';
 function row(raw){if(!raw)return null;let saved=locks[raw.date],a=raw.z||[],b=partial[raw.date]||[];return {...raw,...saved,trial:{...raw.trial,...saved?.trial},trialBaseStl:saved?.trial?saved.lo?.[1]:raw.lo?.[1],z:a.length>=b.length?a:b}}
+// Read-only bridge for the Capital combination viewer. A locked daily snapshot takes precedence.
+window.royalHopWideForDate=date=>{
+ if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+ const saved=readStore().locked?.[date]?.trial?.hopWide;
+ const raw=Array.isArray(saved)?saved:data.find(r=>r.date===date)?.trial?.hopWide;
+ const numbers=uniq(raw);
+ return numbers.length>=4?{date,numbers,locked:Array.isArray(saved)}:null;
+};
+// Shared Capital source bridge. Only exact-date predictions or genuine snapshots.
+window.royalXiSourceForDate=(date,key)=>{
+ if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+ const r=data.find(v=>v.date===date),saved=readStore().locked?.[date];
+ const extract=v=>{if(!v)return null;switch(key){
+  case 'v7':return v.lo?.[2];case 'hop6':return v.trial?.hop6;case 'hop-wide':case 'hop-wide-x4':return v.trial?.hopWide;
+  case 'stl-base':return v.lo?.[1];case 'stl-trial':return v.trial?.stl;
+  case 'stl-union':return Array.isArray(v.lo?.[1])&&Array.isArray(v.trial?.stl)?[...v.lo[1],...v.trial.stl]:null;
+  case 'v11':return v.trial?.v11;case 'top4':return v.trial?.top4;case 'five':return v.trial?.five;
+  case 'vip5':return v.vip;case 'le8':return v.le;
+  default:return null;
+ }};
+ const locked=extract(saved),raw=Array.isArray(locked)?locked:extract(r),numbers=uniq(raw);
+ return numbers.length?{date,numbers,locked:Array.isArray(locked)}:null;
+};
 function isLocked(r,i){let s=locks[r.date];return !!(s&&(i>=20&&i<=23?s.trial?.hop6:i>=24&&i<=27?s.trial?.hopWide:i===33?s.lo?.[2]:i===34?s.lo?.[1]:((i>=36&&i<=38)||i===42)?s.vip:((i>=39&&i<=41)||i===43)?s.le:i>=7?s.trial:i===5||i===6?s.xi?.[i-4]:s.lo?.[Math.min(i,2)]))}
 function stats(r,i){let a=numbers(r,i),k=kinds[i],f={};for(let n of r.z||[])f[n]=(f[n]||0)+1;let h=a.map(n=>f[n]||0),w=a.filter((n,j)=>h[j]);return {a,h,w,k,won:k?combo(w,k):[],all:k?combo(a,k):[],total:h.reduce((a,b)=>a+b,0)}}
 function describe(r,i){let c=stats(r,i),hit=c.k?c.won.length:c.w.length;return {c,hit,st:hit?'TRÚNG':r.z?.length===27?'TRƯỢT':'ĐANG CHỜ'}}
@@ -211,7 +234,10 @@ function history(initial='all'){
  sel.value=String(initial);stake.value=String(stakeFor(Number(initial)));
  for(let n of [7,14,30,90])periods.append(btn(n+' kỳ',()=>{let a=data.map(row).filter(r=>r.z?.length===27);if(a.length){from.value=a.slice(-n)[0].date;to.value=a.at(-1).date;render()}}));
  periods.append(btn('Tháng này',()=>{from.value=day().slice(0,7)+'-01';to.value=day();render()}));
- sbox.append(E('small','VND/bộ (mô phỏng)'),stake);bar.append(from,to,sel,sbox);body.append(bar,periods,out);
+ const short={0:'BTL',1:'STL',2:'Tứ thủ',3:'X2',4:'X3',33:'X4',20:'Dàn số',21:'X2',22:'X3',23:'X4',24:'Dàn số',25:'X2',26:'X3',27:'X4',9:'BTL thử',10:'STL thử',17:'Dàn hợp',18:'Hợp X2',19:'Hợp X3',34:'Gốc X2',35:'Thử X2',7:'X2',28:'X3',29:'X4',8:'X2',30:'X3',31:'X4',11:'TOP1',12:'TOP2',13:'TOP3',14:'TOP4',15:'X2',16:'X3',32:'X4',42:'Dàn số',36:'X2',37:'X3',38:'X4',43:'Dàn số',39:'X2',40:'X3',41:'X4',5:'X3 cũ',6:'X4 cũ'};
+ const groupLabels=['V7','HỢP 6','HỢP RỘNG','STL thử / hợp','V11','TOP4','HỢP 5','VIP5','LÊ8','Dàn xiên cũ'];
+ const picker=window.royalGroupedPicker?.(sel,[['Tổng hợp',[['all','V7'],['compare','STL / V7'],['hop','Hợp 6 / V7']]],...groups.map(([,ids],j)=>[groupLabels[j],ids.map(i=>[String(i),short[i]||names[i]])])]);
+ sbox.append(E('small','VND/bộ (mô phỏng)'),stake);bar.append(from,to,sel);if(picker)bar.append(picker);bar.append(sbox);body.append(bar,periods,out);
  let tally=(rr,i)=>rr.reduce((a,r)=>{let {c,hit}=describe(r,i);a.days++;a.win+=+(hit>0);a.nhay+=c.total;a.b+=c.all.length;a.w+=c.won.length;return a},{days:0,win:0,nhay:0,b:0,w:0});
  const cell=(r,i)=>{let {c,hit}=describe(r,i),el=E('div');el.className='u247-hcell';if(c.k){el.append(E('span',c.won.length+'/'+c.all.length+' bộ'));el.classList.add(hit?'u247-good':'u247-bad')}else{el.append(chips(c.a,c.h,false,true));el.append(E('small',c.total+'N'))}return el};
  function render(){
@@ -242,14 +268,20 @@ function history(initial='all'){
   }
   out.append(E('small','★: dàn đã khóa trước giờ quay. Các kỳ không có ★ là thống kê theo công thức. Tiền chỉ là mô phỏng.'));
  }
- from.onchange=to.onchange=stake.onchange=render;sel.onchange=()=>{stake.value=String(stakeFor(Number(sel.value)));render()};render();
+ from.onchange=to.onchange=stake.onchange=render;sel.onchange=()=>{picker?.royalSync();stake.value=String(stakeFor(Number(sel.value)));render()};render();
 }
 function builder(initial='V7',initialK=2){
  let {body}=dialog('CÔNG CỤ GHÉP XIÊN'),source=E('select'),input=E('textarea'),k=E('select'),out=E('div'),r=chooseTop();input.rows=2;input.placeholder='Nhập số 2 chữ số, cách bằng dấu cách';
  let sources=[['V7',r?.lo?.[2]],['HỢP 6',r?.trial?.hop6],['HỢP rộng',r?.trial?.hopWide],['V11',r?.trial?.v11],['TOP4 thử',r?.trial?.top4],['5 số thử',r?.trial?.five],['STL gốc',r?.lo?.[1]],['STL thử',r?.trial?.stl],['STL HỢP',stlUnion(r)],['VIP5',r?.vip],['LÊ8',r?.le],['Tự nhập',null]];
+ let pa=window.royalPAPicks;if(r?.date===window.royalPAPickDate&&Array.isArray(pa)&&pa.every(Array.isArray)&&pa.length>=2)sources.push(['PA30',pa[0]],['PA365',pa[1]],['Gộp PA',uniq(pa.flat())],['Đồng thuận PA',pa[0].filter(n=>pa[1].includes(n))]);
  for(let [name,a] of sources){let o=E('option',name);o.value=name;if(name!=='Tự nhập'&&!a?.length)o.disabled=true;source.append(o)}
  for(let v of [2,3,4]){let o=E('option','X'+v);o.value=String(v);k.append(o)}
- body.append(source,k,input,out);source.onchange=()=>{input.value=sources.find(s=>s[0]===source.value)?.[1]?.join(' ')||'';paintTool()};input.oninput=()=>{source.value='Tự nhập';paintTool()};k.onchange=paintTool;
+ source.value=initial;k.value=String(initialK);
+ const basic=[['V7','V7'],['HỢP 6','HỢP 6'],['HỢP rộng','HỢP RỘNG'],['V11','V11'],['TOP4 thử','TOP4'],['5 số thử','HỢP 5'],['VIP5','VIP5'],['LÊ8','LÊ8'],['Tự nhập','Nhập tay']];
+ const sourceGroups=[...basic.slice(0,3).map(([v,t])=>[t,[[v,t]]]),['STL', [['STL gốc','Gốc'],['STL thử','Thử'],['STL HỢP','Hợp']]],...basic.slice(3).map(([v,t])=>[t,[[v,t]]]),['PA30 / PA365',[['PA30','PA30'],['PA365','PA365'],['Gộp PA','Gộp PA'],['Đồng thuận PA','Đồng thuận']]]].filter(([,items])=>items.some(([v])=>sources.some(([n])=>n===v)));
+ const sourcePicker=window.royalGroupedPicker?.(source,sourceGroups),kindPicker=window.royalGroupedPicker?.(k,[['Loại xiên',[[2,'X2'],[3,'X3'],[4,'X4']]]],{compact:true});
+ body.append(source,k);if(sourcePicker)body.append(sourcePicker);if(kindPicker)body.append(kindPicker);body.append(input,out);
+ source.onchange=()=>{sourcePicker?.royalSync();input.value=sources.find(s=>s[0]===source.value)?.[1]?.join(' ')||'';paintTool()};input.oninput=()=>{source.value='Tự nhập';sourcePicker?.royalSync();paintTool()};k.onchange=()=>{kindPicker?.royalSync();paintTool()};
  function paintTool(){out.replaceChildren();let raw=input.value.trim().split(/[\s,;|\-]+/).filter(Boolean),a=uniq(raw);if(raw.some(n=>!/^\d{2}$/.test(n))){out.append(E('p','Chỉ nhập số 00–99, mỗi số gồm 2 chữ số.'));return}if(a.length>13){out.append(E('p','Tối đa 13 số để ghép gọn trên điện thoại.'));return}let b=combo(a,Number(k.value));out.append(E('p',a.length+' số · '+b.length+' bộ'),E('pre',b.map(x=>x.join('-')).join('\n')),btn('COPY',()=>copy(b.map(x=>x.join('-')).join('\n'))))}
  source.value=initial;k.value=String(initialK);source.onchange();
 }
@@ -283,7 +315,7 @@ actions.append(btn('Lịch sử',()=>history()),btn('Khóa dàn',lock),btn('Ghé
 function update(){
  let local=typeof rows!=='undefined'&&Array.isArray(rows)?rows:[];let input=[...new Map([...archive,...local].map(r=>[r[0],r])).values()].filter(r=>r.length===28&&r.slice(1).every((n,i)=>typeof n==='string'&&new RegExp('^\\d{'+(i<10?5:i<20?4:i<23?3:2)+'}$').test(n))).sort((a,b)=>a[0].localeCompare(b[0])).slice(-1186);
  let sig=JSON.stringify(input);if(sig===signature||input.length<455)return;signature=sig;worker?.terminate();worker=new Worker('./tu-thu-engine.js?v=2411');loadStatus='Đang tính từ dữ liệu MASTER';paint();
- worker.onmessage=e=>{if(e.data.error){loadStatus=e.data.error;paint();return}data=e.data.data;loadStatus='Đã đồng bộ MASTER';paint()};worker.onerror=()=>{loadStatus='Lỗi tính toán';paint()};worker.postMessage(input);
+ worker.onmessage=e=>{if(e.data.error){loadStatus=e.data.error;paint();return}data=e.data.data;loadStatus='Đã đồng bộ MASTER';paint();window.dispatchEvent(new Event('royal-hopwide-ready'))};worker.onerror=()=>{loadStatus='Lỗi tính toán';paint()};worker.postMessage(input);
 }
 const old=window.royalLiveUpdate;window.royalLiveUpdate=(d,a,s)=>{old?.(d,a,s);if(Array.isArray(a)&&a.every(Array.isArray)){let z=a.flat().filter(n=>typeof n==='string'&&/^\d{2,5}$/.test(n)).map(n=>n.slice(-2));if(z.length<=27&&z.length>=(partial[d]?.length||0)){partial[d]=z;paint()}}};
 fetch('./xsmb.csv').then(r=>{if(!r.ok)throw Error();return r.text()}).then(t=>{archive=t.trim().split(/\r?\n/).slice(1).map(s=>s.split(','));update()}).catch(()=>{loadStatus='Chưa tải được lịch sử MASTER';paint();update()});
