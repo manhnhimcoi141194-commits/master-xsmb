@@ -16,10 +16,16 @@ function syncCEPro(){
  const host=document.querySelector('.ceinputs'),filter=host?.querySelector('.tailfilter');if(!filter)return;
  const src=$('src').value,top=/^TOP\d+$/.test(src),pa=/^(PA1\.0[1-6]|F(?:[5-9]|10))$/.test(src);
  let bar=host.querySelector('.ce-pro-bar');if(!bar){bar=E('div');bar.className='ce-pro-bar';filter.before(bar)}
- bar.hidden=!top&&!pa;if(bar.hidden)return;
- const cfg=top?rpConfig:pa41,active=top?cfg.enabled&&cfg.mode==='pro':cfg.on,signature=[src,active,cfg.cham,cfg.total].join('|');if(bar.dataset.state===signature)return;bar.dataset.state=signature;bar.replaceChildren();
+ bar.hidden=!top&&!pa;
+ const separate=top?rpConfig.enabled:pa&&pa41.on;
+ const legacy=host.querySelectorAll('[data-royal-option]');
+ for(const c of legacy)c.parentElement.style.display=separate?'none':'';
+ const note=host.querySelector('.royal-option-note');if(note)note.style.display=separate?'none':'';
+ if(bar.hidden)return;
+ const cfg=top?rpConfig:pa41,active=top?cfg.enabled&&cfg.mode==='pro':cfg.on,signature=[src,active,cfg.enabled,cfg.mode,cfg.cham,cfg.total].join('|');if(bar.dataset.state===signature)return;bar.dataset.state=signature;bar.replaceChildren();
  function check(label,checked,change){const l=E('label'),c=E('input');c.type='checkbox';c.checked=checked;c.onchange=()=>{change(c.checked);try{localStorage.setItem(top?'royalTop2440':'royalPA2441',JSON.stringify(cfg))}catch{}sync(true)};l.append(c,document.createTextNode(' '+label));bar.append(l)}
  check('V2 PRO · '+(top?'TOP 2D':'PA1 / 2D-A'),active,v=>{if(top){cfg.enabled=v;if(v)cfg.mode='pro'}else cfg.on=v});
+ if(top&&cfg.enabled&&!active){bar.append(E('small','TOP đang dùng lọc riêng: '+(cfg.mode==='v2'?'V2 gốc':'Không lọc V2')));check('Dùng lọc chung',false,v=>{if(v)cfg.enabled=false})}
  if(active){check('Chạm tháng',cfg.cham,v=>cfg.cham=v);check('Tổng tháng',cfg.total,v=>cfg.total=v)}
 }
 function sync(redraw){ensureBars();syncPA41();syncCEPro();let month=royalMonthActive(),v2=royalV2Active(),d=next(rows[+$('day').value][0]);document.querySelectorAll('[data-royal-option]').forEach(c=>c.checked=c.dataset.royalOption==='month'?month:v2);document.querySelectorAll('.royal-option-note').forEach(e=>e.textContent=royalMonthNote(d));try{let value=JSON.stringify({month,v:$('v').value});if(localStorage.getItem(royalOptionKey)!==value)localStorage.setItem(royalOptionKey,value)}catch{}if(redraw){window.dispatchEvent(new Event('royal-options-change'));render()}}

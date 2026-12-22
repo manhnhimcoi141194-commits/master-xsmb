@@ -1,6 +1,7 @@
-"""Refresh only finalized, exact-date ROYAL STL results from Minh Ngọc."""
+"""Refresh finalized exact-date results; never replace a saved draw."""
 import datetime as dt, html, json, pathlib, re, sys, urllib.request
 from html.parser import HTMLParser
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT=pathlib.Path(__file__).resolve().parent
 FEED=ROOT/'stl-results.json'
@@ -42,25 +43,105 @@ def parse_page(page, region, day):
         out.extend(re.findall(r'[0-9]+',nums.group()))
     return {'row':[day.isoformat(),*out],'station':slug,'source':'Minh Ngọc'}
 
-def fetch(region,day):
+def fetch_minhngoc(region,day):
     _,slug=station(region,day);path='mien-bac' if region=='mb' else 'mien-nam/'+slug
     url='https://www.minhngoc.net.vn/ket-qua-xo-so/'+path+'/'+day.strftime('%d-%m-%Y')+'.html'
+    return parse_page(read_page(url),region,day)
+
+def read_page(url):
     request=urllib.request.Request(url,headers={'User-Agent':'ROYAL-STL Result Sync/1.0','Accept':'text/html'})
     with urllib.request.urlopen(request,timeout=18) as f:
         if f.status!=200:raise ValueError(f'HTTP {f.status}')
-        return parse_page(f.read(3_000_000).decode(f.headers.get_content_charset() or 'utf-8','replace'),region,day)
+        return f.read(3_000_000).decode(f.headers.get_content_charset() or 'utf-8','replace')
+
+class KQNetParser(HTMLParser):
+    """Read only the exact-date table, using prize-group and position metadata."""
+    GROUPS=['db','g1','g2','g3','g4','g5','g6','g7']
+    VOID={'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
+    def __init__(self,day):
+        super().__init__(convert_charrefs=True)
+        self.target='kq-xsmb-'+day.isoformat()
+        self.stack=[];self.matches=0;self.heading=[];self.slots={};self.invalid=False
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs);parent=self.stack[-1] if self.stack else ('',False,False,False,None)
+        active=parent[1] or a.get('id')==self.target
+        if a.get('id')==self.target:self.matches+=1
+        table=active and (parent[2] or (tag=='table' and 'table-result' in a.get('class','').split()))
+        heading=active and (parent[3] or tag=='h2')
+        slot=parent[4]
+        if table and tag=='span' and 'lh-n' in a.get('class','').split():
+            m=re.fullmatch(r'xsmb\|([a-z0-9]+)\|(\d+)',a.get('data-lh',''))
+            if not m or m[1] not in self.GROUPS:self.invalid=True
+            else:
+                g=self.GROUPS.index(m[1]);j=int(m[2]);slot=(g,j)
+                if j>=COUNTS['mb'][g] or slot in self.slots:self.invalid=True
+                else:self.slots[slot]=[]
+        if tag not in self.VOID:self.stack.append((tag,active,table,heading,slot))
+    def handle_startendtag(self,tag,attrs):
+        self.handle_starttag(tag,attrs)
+        if tag not in self.VOID:self.handle_endtag(tag)
+    def handle_endtag(self,tag):
+        for i in range(len(self.stack)-1,-1,-1):
+            if self.stack[i][0]==tag:
+                del self.stack[i:];break
+    def handle_data(self,data):
+        if not self.stack:return
+        _,active,table,heading,slot=self.stack[-1]
+        if active and heading:self.heading.append(data)
+        if table and slot in self.slots:self.slots[slot].append(data)
+
+def parse_kqnet(page,day):
+    p=KQNetParser(day);p.feed(page)
+    heading=' '.join(p.heading)
+    if p.matches!=1 or 'XSMB' not in heading or not re.search(r'(?<!\d)'+re.escape(day.strftime('%d/%m/%Y'))+r'(?!\d)',heading):
+        raise ValueError('Ketquaxoso.net: sai ngày')
+    if p.invalid or len(p.slots)!=27:raise ValueError('Ketquaxoso.net: thiếu/trùng vị trí giải')
+    nums=[]
+    for g,count in enumerate(COUNTS['mb']):
+        for j in range(count):
+            value=''.join(p.slots[(g,j)]).strip()
+            if not re.fullmatch(r'[0-9]{'+str(WIDTHS['mb'][g])+r'}',value):raise ValueError('Ketquaxoso.net: giải chưa đủ')
+            nums.append(value)
+    return {'row':[day.isoformat(),*nums],'station':'mien-bac','source':'Ketquaxoso.net'}
+
+def fetch_kqnet(day):
+    return parse_kqnet(read_page('https://ketquaxoso.net/xsmb-'+day.strftime('%d-%m-%Y')),day)
+
+def fetch(region,day):
+    if region!='mb':return fetch_minhngoc(region,day)
+    records=[];errors=[]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        jobs=[('Minh Ngọc',pool.submit(fetch_minhngoc,region,day)),('Ketquaxoso.net',pool.submit(fetch_kqnet,day))]
+        for source,job in jobs:
+            try:records.append(job.result())
+            except Exception as e:errors.append(source+': '+str(e))
+    if not records:raise ValueError(' | '.join(errors))
+    if any(r['row']!=records[0]['row'] for r in records):raise ValueError('Nguồn khác nhau, không ghi đè')
+    if errors:print(day,'; '.join(errors),file=sys.stderr)
+    return {**records[0],'source':' + '.join(r['source'] for r in records)}
 
 def update():
     feed=json.loads(FEED.read_text());now=dt.datetime.now(VN);changed=False
-    for region, cutoff in [('mb',dt.time(18,40)),('mn',dt.time(17,10))]:
-        last=dt.date.fromisoformat(feed[region][-1]['row'][0]);end=now.date()-(dt.timedelta(days=1) if now.time()<cutoff else dt.timedelta())
-        for _ in range(14):
-            day=last+dt.timedelta(days=1)
-            if day>end:break
+    for region,cutoff in [('mb',dt.time(18,35)),('mn',dt.time(17,10))]:
+        existing={r['row'][0] for r in feed[region]}
+        end=now.date()-(dt.timedelta(days=1) if now.time()<cutoff else dt.timedelta())
+        # Fetch the latest missing day first; an older missing day never blocks today's result.
+        if not existing:begin=end
+        else:begin=max(dt.date.fromisoformat(min(existing)),end-dt.timedelta(days=13))
+        if region=='mn':
+            begin=max(begin,dt.date.fromisoformat(max(existing))+dt.timedelta(days=1)) if existing else begin
+        days=[begin+dt.timedelta(days=i) for i in range(max(0,(end-begin).days+1))]
+        if region=='mb':days.reverse()
+        for day in days:
+            if day.isoformat() in existing:continue
             try:record=fetch(region,day)
             except Exception as e:
-                print(region,day,'chưa xác nhận:',str(e),file=sys.stderr);break
-            feed[region].append(record);last=day;changed=True;print(region,day,'đã cập nhật')
+                print(region,day,'chưa xác nhận:',str(e),file=sys.stderr)
+                if region=='mn':break
+                continue
+            feed[region].append(record);existing.add(day.isoformat());changed=True
+            print(region,day,'đã cập nhật',record['source'])
+        feed[region].sort(key=lambda r:r['row'][0])
     if changed:
         temp=FEED.with_suffix('.tmp');temp.write_text(json.dumps(feed,ensure_ascii=False,separators=(',',':'))+'\n');temp.replace(FEED)
 if __name__=='__main__':update()
