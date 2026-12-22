@@ -18,47 +18,68 @@ function refresh(){legacy();let ce=$('panel-ce');if(!ce)return;ce.append(host);h
 let backup=E('details');backup.append(E('summary','Sao lưu lịch sử 3D–4D'),B('Xuất JSON',()=>{let u=URL.createObjectURL(new Blob([JSON.stringify(read())],{type:'application/json'}));download(u,'royal-ce-history.json');setTimeout(()=>URL.revokeObjectURL(u),60000)}));let restore=E('input');restore.type='file';restore.accept='.json';restore.onchange=async()=>{try{let a=JSON.parse(await restore.files[0].text()),h=read();for(let [d,x] of Object.entries(a)){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||x.date!==d||!(Date.parse(x.savedAt)<cutoff(d))||!keys.every(k=>Array.isArray(x.sets?.[k])&&x.sets[k].every(n=>typeof n==='string'&&new RegExp('^\\d{'+k[0]+'}$').test(n)))||!Array.isArray(x.tails))throw Error('Bản sao không hợp lệ');if(!h[d])h[d]=x}write(h);refresh()}catch(e){alert(e.message)}};backup.append(restore);$('panel-settings').append(backup);
 const normalizeLiveDate=value=>{let s=String(value??'').trim(),m;if((m=s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:$|[T ])/)))return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;if((m=s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/)))return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return null};
 const parseAPI=(v,day)=>{let candidates=[v?.data,v].flatMap(o=>Array.isArray(o)?o:[o]).filter(Boolean);let o=candidates.find(o=>normalizeLiveDate(o.date??o.drawDate??o.draw_date??o.resultDate??o.result_date??o.ngay)===day);if(!o)throw Error('Sai ngày API (nhận '+candidates.map(o=>String(o.date??'thiếu ngày')).join(', ')+'; cần '+day+')');let p=o.data??o.results??o,db=p?.db?.[0];let groups=['db','g1','g2','g3','g4','g5','g6','g7'],counts=[1,1,2,6,4,6,3,4],width=[5,5,5,5,4,4,3,2];let complete=groups.every((k,i)=>Array.isArray(p?.[k])&&p[k].length===counts[i]&&p[k].every(n=>typeof n==='string'&&new RegExp('^\\d{'+width[i]+'}$').test(n)));return {partial:groups.map((k,i)=>Array.from({length:counts[i]},(_,j)=>{let n=p?.[k]?.[j];return typeof n==='string'&&new RegExp('^\\d{'+width[i]+'}$').test(n)?n:null})),db:/^\d{5}$/.test(db||'')?db:null,row:complete?[day,...groups.flatMap(k=>p[k])]:null}};window.royalParseAPI=parseAPI;
-let live=E('section'),msg=E('p','Chưa kiểm tra API'),busy=false;live.append(E('h3','AUTO LIVE · XosoVNM'),msg);let auto=E('input');auto.type='checkbox';auto.checked=localStorage.getItem('royalLiveAuto')!=='0';auto.onchange=()=>localStorage.setItem('royalLiveAuto',auto.checked?'1':'0');let label=E('label',' Tự kiểm tra khi APP mở');label.prepend(auto);live.append(label,B('Kiểm tra LIVE',()=>poll(true)));$('panel-settings').append(live);let homeStatus=E('small');
+let live=E('section'),msg=E('p','Chưa kiểm tra API'),busy=false;live.append(E('h3','AUTO LIVE · Đa nguồn'),msg);let auto=E('input');auto.type='checkbox';auto.checked=localStorage.getItem('royalLiveAuto')!=='0';auto.onchange=()=>{localStorage.setItem('royalLiveAuto',auto.checked?'1':'0');if(auto.checked)poll()};let label=E('label',' Tự kiểm tra khi APP mở');label.prepend(auto);live.append(label,B('Kiểm tra LIVE',()=>poll(true)));$('panel-settings').append(live);let homeStatus=E('small');
 const liveStart=d=>Date.parse(d+'T18:15:00+07:00'), liveEnd=d=>Date.parse(d+'T19:00:00+07:00');
 function liveStatus(day,text){
   msg.textContent=homeStatus.textContent=text;
   window.royalLiveState?.(day,text);
 }
-async function poll(manual=false){
+const liveCounts=[1,1,2,6,4,6,3,4],liveWidths=[5,5,5,5,4,4,3,2];
+function liveValid(row,day){
+  return Array.isArray(row)&&row.length===28&&row[0]===day&&liveCounts.flatMap((n,i)=>Array(n).fill(liveWidths[i])).every((w,i)=>typeof row[i+1]==='string'&&row[i+1].length===w&&/^\d+$/.test(row[i+1]));
+}
+function liveGroups(row){let offset=1;return liveCounts.map(n=>{const a=row.slice(offset,offset+n);offset+=n;return a})}
+async function liveFetch(url,kind='json'){
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6500);
+  try{const res=await fetch(url,{cache:'no-store',credentials:'omit',signal:ctl.signal});if(!res.ok)throw Error('HTTP '+res.status);return await res[kind]()}finally{clearTimeout(timer)}
+}
+function liveFeedURLs(){
+  const urls=[new URL('stl-results.json',document.baseURI).href];
+  const u=new URL(urls[0]),m=u.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+  if(m){const parts=u.pathname.split('/').filter(Boolean),repo=parts.length>1?parts[0]:u.hostname;
+    if(/^[a-z0-9_.-]+$/i.test(repo))urls.push('https://raw.githubusercontent.com/'+m[1]+'/'+repo+'/HEAD/stl-results.json')}
+  return urls;
+}
+function liveFeedRow(payload,day){
+  if(payload?.schema!==1||!Array.isArray(payload.mb))return null;
+  const found=payload.mb.filter(x=>x?.station==='mien-bac'&&liveValid(x.row,day));
+  if(!found.length)return null;
+  if(found.some(x=>JSON.stringify(x.row)!==JSON.stringify(found[0].row)))throw Error('Kho kết quả có dữ liệu mâu thuẫn');
+  return found[0].row;
+}
+async function poll(manual=false,requestedDay){
   if(busy)return;
-  const day=nowDay(), time=Date.now();
-  if(!manual&&(document.hidden||!auto.checked||time<liveStart(day)||rows.some(r=>r[0]===day)))return;
+  const today=nowDay(),day=manual&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDay||'')&&requestedDay<=today?requestedDay:today,time=Date.now();
+  if(time<liveStart(day)){if(manual)liveStatus(day,'Chưa đến giờ quay');return}
+  if(!manual&&(document.hidden||!auto.checked||rows.some(r=>r[0]===day)))return;
   busy=true;
+  const settled=time>=Date.parse(day+'T18:35:00+07:00'),candidates=[],reports=[];
+  const count=a=>a?.flat().filter(Boolean).length||0;
+  const capture=(source,partial,row)=>{if(count(partial))window.royalLiveUpdate?.(day,partial,source);if(liveValid(row,day))candidates.push({source,row});reports.push(source+': '+(count(partial)||0)+'/27')};
+  const attempt=async(source,fn)=>{try{await fn()}catch(e){reports.push(source+': chưa nhận được')}};
   try{
-    let api, error;
-    try{
-      const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),4500);
-      try{
-        const res=await fetch('https://api.xosovnm.net/api/live/today?region=mien-bac&_t='+Date.now(),{cache:'no-store',signal:ctl.signal});
-        if(!res.ok)throw Error('HTTP '+res.status);
-        api=parseAPI(await res.json(),day);
-      }finally{clearTimeout(timeout)}
-    }catch(e){error=e}
-    const count=a=>a?.flat().filter(Boolean).length||0;
-    if(count(api?.partial)){
-      window.royalLiveUpdate?.(day,api.partial,'XosoVNM');
-      liveStatus(day,api.row?'Đủ 27 số · XosoVNM · Chờ đối chứng':'Đang quay · XosoVNM');
+    liveStatus(day,'Đang đồng bộ · Kiểm tra đúng ngày');
+    const tasks=[];
+    if(day===today){
+      tasks.push(attempt('Minh Ngọc',async()=>{const mn=await window.royalMinhNgoc?.read(day);capture('Minh Ngọc',mn?.partial,count(mn?.partial)===27?[day,...mn.partial.flat()]:null)}));
+      tasks.push(attempt('XosoVNM LIVE',async()=>{const api=parseAPI(await liveFetch('https://api.xosovnm.net/api/live/today?region=mien-bac&_t='+Date.now()),day);capture('XosoVNM LIVE',api.partial,api.row)}));
     }
-    let mn;
-    try{mn=await window.royalMinhNgoc?.read(day)}catch{}
-    if(count(mn?.partial))window.royalLiveUpdate?.(day,mn.partial,mn.name);
-    const mnRow=count(mn?.partial)===27?[day,...mn.partial.flat()]:null;
-    const candidate=mnRow||api?.row;
-    if(!candidate){liveStatus(day,'Chưa đủ 27 số · Tự thử lại');return;}
-    if(Date.now()<Date.parse(day+'T18:35:00+07:00')){liveStatus(day,'Đủ 27 số · Chờ 18:35 VN');return;}
-    if(mnRow&&api?.row&&JSON.stringify(mnRow)!==JSON.stringify(api.row))throw Error('Hai nguồn khác nhau · Chờ đối chứng');
+    if(settled){
+      tasks.push(attempt('XosoVNM ngày',async()=>{const date=day.split('-').reverse().join('/'),api=parseAPI(await liveFetch('https://api.xosovnm.net/api/lottery/region/mien-bac?'+new URLSearchParams({date,limit:'1'})),day);capture('XosoVNM ngày',api.partial,api.row)}));
+      for(const url of liveFeedURLs())tasks.push(attempt('Kho kết quả',async()=>{const row=liveFeedRow(await liveFetch(url),day);capture('Kho kết quả',row?liveGroups(row):null,row)}));
+      tasks.push(attempt('MASTER CSV',async()=>{const csv=await liveFetch(new URL('xsmb.csv',document.baseURI).href,'text'),row=csv.split(/\r?\n/).map(l=>l.trim().split(',')).find(r=>liveValid(r,day));capture('MASTER CSV',row?liveGroups(row):null,row)}));
+    }
+    await Promise.all(tasks);
+    const candidate=candidates[0]?.row;
+    if(!candidate){liveStatus(day,'Chưa đủ 27 giải · Tự thử lại');msg.title=homeStatus.title=reports.join(' · ');return;}
+    if(!settled){liveStatus(day,'Đủ 27 số · Chờ 18:35 VN');return;}
+    if(candidates.some(x=>JSON.stringify(x.row)!==JSON.stringify(candidate)))throw Error('Các nguồn khác nhau · Chờ đối chứng');
     const old=rows.find(r=>r[0]===day);
     if(old&&JSON.stringify(old)!==JSON.stringify(candidate))throw Error('Xung đột kỳ đã lưu');
-    const source=mnRow?(api?.row?'Hai nguồn khớp':'Minh Ngọc · Chưa đối chứng'):'XosoVNM · Chưa đối chứng';
+    const sources=[...new Set(candidates.map(x=>x.source))];
     if(!old)importRows(candidate);
-    liveStatus(day,'Đã tự lưu 27/27 · '+source);
-
-  }catch(e){liveStatus(day,'LIVE lỗi: '+e.message+' · Giữ kết quả đang có')}
+    liveStatus(day,'Đã lưu 27/27 · '+sources.join(' + ')+(sources.length===1?' · Một nguồn':' · Các nguồn khớp'));
+  }catch(e){liveStatus(day,'LIVE: '+e.message+' · Giữ dữ liệu đang có')}
   finally{busy=false}
 }
 // LIVE notifications use only immutable pre-draw snapshots.
@@ -71,7 +92,7 @@ function showNotice(day,db,a,example=false){if(!example){let h=loadPref('royalNo
 function notifyLive(day,db){if(!prefs.enabled)return;let seen=loadPref(noticeKey,{});if(seen[day]===db)return;let a=liveChecks(day,db);showNotice(day,db,a);seen[day]=db;localStorage.setItem(noticeKey,JSON.stringify(seen));if(prefs.vibrate)navigator.vibrate?.(a.some(v=>v.win===true)?[150,80,150]:250);if(prefs.sound&&audio?.state==='running'){let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=a.some(v=>v.win===true)?660:330;g.gain.value=.12;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.25)}if(typeof Notification!=='undefined'&&Notification.permission==='granted'&&navigator.serviceWorker){navigator.serviceWorker.getRegistration().then(reg=>reg?.showNotification('ROYAL LIVE · ĐB '+db,{body:a.slice(0,5).map(v=>v.label+': '+(v.win===null?'Chưa khóa':status(v.win))).join(' | ')+' · Tạm thời',tag:'royal-live-'+day,icon:'./icon-192.png'})).catch(()=>{})}}
 let ns=E('details');ns.append(E('summary','Thông báo kết quả LIVE'));for(let [k,l] of [['enabled','Thông báo LIVE'],['sound','Âm thanh'],['vibrate','Rung']]){let c=E('input');c.type='checkbox';c.checked=prefs[k];c.onchange=async()=>{prefs[k]=c.checked;localStorage.setItem(prefKey,JSON.stringify(prefs));if(k==='sound'&&c.checked){try{audio=audio||new AudioContext();await audio.resume()}catch{}}};let label=E('label',l);label.prepend(c);ns.append(label,E('br'))}ns.append(B('Cho phép thông báo điện thoại',async()=>{if(typeof Notification==='undefined')return alert('Thiết bị không hỗ trợ');alert('Quyền thông báo: '+await Notification.requestPermission())}),B('Thử thông báo',()=>showNotice(nowDay(),'28649',[{label:'2D',n:'49',win:null},{label:'Càng 3D',n:'6',win:null},{label:'Đầu 4D',n:'86',win:null}],true)));live.append(ns);
 
-window.royalReplayNotice=day=>{let h=loadPref('royalNoticeHistory37',{}),d=day||Object.keys(h).sort().at(-1);if(h[d])showNotice(d,h[d].db,h[d].a);else alert('Chưa có thông báo đã lưu')};window.royalLivePoll=()=>poll(true);
+window.royalReplayNotice=day=>{let h=loadPref('royalNoticeHistory37',{}),d=day||Object.keys(h).sort().at(-1);if(h[d])showNotice(d,h[d].db,h[d].a);else alert('Chưa có thông báo đã lưu')};window.royalLivePoll=d=>poll(true,d);
 window.royalCEPrefixes=r=>Object.fromEntries(Object.entries(royalCEHeadMap(r)).map(([k,a])=>[k,k.startsWith('4D')?royalFourFilter(a,window.royalFourDropped?.(r,k)||[]):a]));
 let original=render;render=function(){original();refresh();let home=document.querySelector('.royalhome');if(home)home.append(homeStatus)};refresh();document.addEventListener('click',e=>{if(e.target.closest('.royalnav')){let home=document.querySelector('.royalhome');if(home&&!home.contains(homeStatus))home.append(homeStatus)}});setInterval(()=>poll(),30000);setInterval(autoLock,1000);function resumeLive(){if(document.hidden)return;autoLock();poll();}document.addEventListener('visibilitychange',resumeLive);window.addEventListener('focus',resumeLive);window.addEventListener('pageshow',resumeLive);window.addEventListener('online',resumeLive);resumeLive();
 })();
