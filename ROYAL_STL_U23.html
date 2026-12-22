@@ -26,7 +26,7 @@ header{padding:9px 12px 17px;display:grid;grid-template-columns:1fr auto;align-i
 #list .hit{color:#00745b}#list .miss{color:#b43347}
 @media(max-width:355px){header b{font-size:10px;letter-spacing:0}h1{font-size:17px}#prediction .ball{min-width:51px}aside small{font-size:12px}.row summary{padding:4px 8px}.grid select{padding:6px 3px;font-size:13px}}
 </style>
-<header><b>ROYAL · U24.49</b><h1>Lịch sử STL</h1><nav><button id=mb>Miền Bắc</button><button id=mn>Miền Nam</button></nav></header>
+<header><b>ROYAL · U24.53</b><h1>Lịch sử STL</h1><nav><button id=mb>Miền Bắc</button><button id=mn>Miền Nam</button></nav></header>
 <main><section class="card prediction" id=prediction><small id=predictionDate>Đang tính…</small><div class=balls id=predBalls></div><small id=predLive></small><div><button id=copyPred type=button>Copy cặp</button></div></section><section class=card><select id=pa aria-label="Phương án"><option value=0>Hai cầu riêng · ĐB + G2</option><option value=-1>STL-01 · ĐB thuận đảo</option></select>
 <div class=grid><select id=limit aria-label="Số kỳ"><option>7 ngày</option><option>10 ngày</option><option>15 ngày</option><option>30 ngày</option><option>35 ngày</option><option>60 ngày</option><option selected>90 ngày</option></select><select id=end aria-label="Đến ngày"></select></div>
 <div id=stats></div><div class=stl-actions><button id=previewSTL type=button>Xem ảnh</button><button id=sync type=button>Đồng bộ</button></div></section><section class="card stl-export" id=exportSTL hidden><div class=stl-controls><select id=exportTheme aria-label="Màu ảnh"><option value=dark>Royal tối</option><option value=light>Nền sáng</option></select><select id=exportSize aria-label="Cỡ số"><option value=normal>Số vừa</option><option value=large selected>Số lớn</option></select></div><div class=stl-controls><button id=exportClose type=button>Đóng</button><button id=exportSave type=button>Xuất PNG</button></div><div class=stl-preview-scroll><canvas id=exportCanvas></canvas></div></section>
@@ -107,7 +107,7 @@ function load(s,keep=false){
  if(!keep){$('nums').value='';$('msg').textContent=''}
  $('end').replaceChildren(...rows.slice(-31).reverse().map(r=>new Option(fmt(r[0]),r[0])));
  if(keep&&!wasLatest&&rows.slice(-31).some(r=>r[0]===before))$('end').value=before;
- compute();showSync()
+ compute();showSync();try{if(parent!==window)parent.royalRefreshSTLCard?.()}catch{}
 }
 function compute(){
  const w=+$('pa').value, gap=south?7:1, labels=south?['ĐB','G1','G2','G3.1','G3.2',...Array.from({length:7},(_,i)=>'G4.'+(i+1)),'G5','G6.1','G6.2','G6.3','G7','G8']:['ĐB','G1',...([2,6,4,6,3,4].flatMap((n,i)=>Array.from({length:n},(_,j)=>'G'+(i+2)+'.'+(j+1))))]
