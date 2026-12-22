@@ -6,13 +6,13 @@ const btn=(t,f)=>{let b=E('button',t);b.type='button';b.onclick=f;return b};
 const combo=(a,k)=>k===0?[[]]:a.flatMap((n,i)=>combo(a.slice(i+1),k-1).map(b=>[n,...b]));
 const uniq=a=>[...new Set((a||[]).filter(n=>/^\d{2}$/.test(n)))];
 const fmt=n=>n.toLocaleString('vi-VN'),signed=n=>(n>0?'+':'')+fmt(n);
-const rates=[0,0,17,65,188],main=[0,1,2,3,4];
+const rates=[0,0,17,65,188],main=[0,44,2,3,4];
 const stlUnion=r=>r?.trial?.stl?.length?uniq([...(r.trialBaseStl||r.lo?.[1]||[]),...r.trial.stl]):[];
-const compareIds=[1,10,17,2],compareLabels=['STL gốc','STL thử','STL HỢP','V7'];
+const compareIds=[1,10,17,2],compareLabels=['STL V7 cũ','STL thử','STL HỢP','V7'];
 // Original snapshots remain unchanged. The V7 X3 view is derived ONLY from locked V7.
 // Legacy oversized combinations remain accessible but are never presented as V7 X3/X4.
 const defs=[
- ['BTL',0,r=>r.lo?.[0]],['STL',0,r=>r.lo?.[1]],['TỨ THỦ V7',0,r=>r.lo?.[2]],
+ ['BTL',0,r=>r.lo?.[0]],['STL V7 · cũ',0,r=>r.lo?.[1]],['TỨ THỦ V7',0,r=>r.lo?.[2]],
  ['XIÊN 2 V7',2,r=>r.lo?.[2],100000],['XIÊN 3 V7',3,r=>r.lo?.[2],25000],
  ['X3 cũ · dàn rộng',3,r=>r.xi?.[1],1000],['X4 cũ · dàn rộng',4,r=>r.xi?.[2],1000],
  ['V11 · X2 thử',2,r=>r.trial?.v11,1000],['TOP4 · X2 thử',2,r=>r.trial?.top4,1000],
@@ -27,7 +27,7 @@ const defs=[
  ['STL gốc · X2',2,r=>r.lo?.[1],1000],['STL thử · X2',2,r=>r.trial?.stl,1000],
  ['VIP5 · X2',2,r=>r.vip,1000],['VIP5 · X3',3,r=>r.vip,1000],['VIP5 · X4',4,r=>r.vip,1000],
  ['LÊ8 · X2',2,r=>r.le,1000],['LÊ8 · X3',3,r=>r.le,1000],['LÊ8 · X4',4,r=>r.le,1000],
- ['VIP5',0,r=>r.vip],['LÊ8',0,r=>r.le]
+ ['VIP5',0,r=>r.vip],['LÊ8',0,r=>r.le],['STL · ĐB + G2',0,r=>r.stlDG2]
 ];
 const names=defs.map(d=>d[0]),kinds=defs.map(d=>d[1]),numbers=(r,i)=>uniq(defs[i]?.[2](r)),stakeFor=i=>defs[i]?.[3]||1000;
 let data=[],partial={},liveMeta={},signature='',worker,archive=[],locks={},topOpen=-1,liveOpen=-1,loadStatus='Đang tải dữ liệu MASTER',hopRefresh=null;
@@ -36,9 +36,33 @@ function readStore(){try{return JSON.parse(localStorage.getItem(STORAGE)||'{}')|
 locks=readStore().locked||{};
 const top=E('section'),mainStatus=E('small'),topGrid=E('div'),topDetail=E('div'),references=E('div'),actions=E('div'),hopBox=E('div');
 top.className='u243-top';top.id='royal-tu-thu-inline';topGrid.className='u243-main';topDetail.className='u243-detail';actions.className='u243-actions';references.className='u243-reference';
-hopBox.className='u2411-hopbox';top.append(E('h3','♛ TỨ THỦ LÔ PRO'),mainStatus,topGrid,topDetail,hopBox,references,actions);
+hopBox.className='u2411-hopbox';top.append(E('h3','♛ HỢP 4 MỚI · TOP LÔ'),mainStatus,topGrid,topDetail,hopBox,references,actions);
+const audit=topAuditPanel();top.insertBefore(audit.d,references);
+const h4Entry=E('details');h4Entry.className='u2462-h4';h4Entry.append(E('summary','HỢP 4 mới · X2 · thử nghiệm'));const h4EntryBody=E('div');h4Entry.append(h4EntryBody);top.insertBefore(h4Entry,topGrid);h4Entry.open=true;h4Entry.ontoggle=()=>paintH4Entry();
 const panel=E('section'),grid=E('div'),detail=E('div'),status=E('small'),footer=E('small'),hopLive=E('div'),liveSource=E('small');
 panel.className='u241-score u243-live';detail.className='u241-detail';footer.className='u242-total';hopLive.className='u2411-hop-live';panel.append(E('h3','ROYAL LIVE SCORE'),status,liveSource,grid,footer,detail,hopLive);liveSource.className='u2427-live-source';grid.className='u247-live-grid';
+// Independent STL, computed only from the preceding calendar day's complete MASTER row.
+function stlDG2Rows(input){const map=new Map();for(const r of input){let d=new Date(Date.parse(r[0]+'T00:00:00Z')+86400000).toISOString().slice(0,10),x=r[1][0]+r[1].slice(-1),y=r[3].slice(0,2);if(x===y)y=[...y].map(c=>(+c+5)%10).join('');map.set(d,[x,y])}return map}
+// U24.62: fixed paper-test branch; separate from V7, old HỢP 6 and Capital.
+// Four positions: G2.1 head, G1 middle + DB middle, G3.3 tail, DB 3+5.
+// Keep the previously tested G2 shadow fallback if its pair equals DB head+tail.
+const H4_STORAGE='royal.hop4.paper.v1',H4_UNIT=100000;
+function hop4Rows(input){const map=new Map();for(const r of input){const d=new Date(Date.parse(r[0]+'T00:00:00Z')+86400000).toISOString().slice(0,10),x=r[1][0]+r[1].slice(-1);let y=r[3].slice(0,2);if(y===x)y=[...y].map(c=>(+c+5)%10).join('');const btl=r[1][2]+r[1][4];map.set(d,{source:r[0],btl,a:uniq([y,r[2][2]+r[1][2],r[7].slice(-2),btl])})}return map}
+function hop4Store(){try{const x=JSON.parse(localStorage.getItem(H4_STORAGE)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch{return {}}}
+function hop4Snap(date,s){return !!(s&&auditPrelock(date,s)&&s.source===new Date(Date.parse(date+'T00:00:00Z')-86400000).toISOString().slice(0,10)&&Array.isArray(s.a)&&s.a.length>=1&&s.a.length<=4&&uniq(s.a).length===s.a.length)}
+function hop4Score(a,z){const v=uniq(a),h=v.map(n=>z.filter(x=>x===n).length),w=v.filter((n,i)=>h[i]>0),all=combo(v,2),won=combo(w,2);return {a:v,h,w,all,won,net:(won.length*17-all.length)*H4_UNIT}}
+function hop4History(raw,saved,period,month,lockedOnly){return raw.filter(r=>r.z?.length===27&&r.z.every(n=>/^\d{2}$/.test(n))&&(period!=='month'||r.date.startsWith(month))).slice(period==='month'?0:-Number(period)).flatMap(r=>{const locked=hop4Snap(r.date,saved[r.date]),p=locked?saved[r.date]:r.hop4;if((lockedOnly&&!locked)||!p?.a?.length)return [];return [{date:r.date,source:p.source,locked,...hop4Score(p.a,r.z)}]})}
+// BTL = DB positions 3+5 (fixed); STL unchanged, first two distinct H4 positions.
+function hop4Loto(r,saved,count){const snap=saved[r.date],valid=hop4Snap(r.date,snap),locked=count===1?!!(valid&&/^\d{2}$/.test(snap.btl||'')&&snap.a.includes(snap.btl)):valid,p=locked?snap:r.hop4;if(!p?.a?.length)return null;const a=count===1?uniq([p.btl]):uniq(p.a).slice(0,count);if(a.length!==count||!p.a.includes(a[0]))return null;const c=hop4Score(a,r.z||[]);return {date:r.date,source:p.source,locked,...c,total:c.h.reduce((n,h)=>n+h,0)}}
+function hop4LotoHistory(raw,saved,count,period,month,lockedOnly=false){return raw.filter(r=>r.z?.length===27&&r.z.every(n=>/^\d{2}$/.test(n))&&(period!=='month'||r.date.startsWith(month))).slice(period==='month'?0:-Number(period)).flatMap(r=>{const q=hop4Loto(r,saved,count);return q&&(!lockedOnly||q.locked)?[q]:[]})}
+function hop4LotoDialog(count){const {body}=dialog((count===1?'BTL':'STL')+' · HỢP 4 · LỊCH SỬ'),bar=E('div'),range=E('select'),mode=E('select'),out=E('div');bar.className='u2462-h4-controls';for(const n of ['month',7,15,30,35,60,90]){const o=E('option',n==='month'?'Tháng này':n+' kỳ');o.value=String(n);range.append(o)}for(const [v,label] of [['raw','Tính lại / bản lưu'],['locked','Chỉ bản thử đã lưu']]){const o=E('option',label);o.value=v;mode.append(o)}range.value='month';mode.value='raw';range.setAttribute('aria-label','Khoảng lịch sử');mode.setAttribute('aria-label','Nguồn lịch sử');bar.append(range,mode);body.append(E('small',count===1?'ĐB vị trí 3–5 thuận, cố định. Chọn theo độ đều tháng 12; chưa có kiểm định độc lập. Bản lưu cũ không có BTL riêng vẫn được giữ nguyên.':'Hai số đầu khác nhau của HỢP 4: G2.1 và giữa G1/ĐB. Nếu trùng, lấy vị trí khác tiếp theo.'),bar,out);
+ const paint=()=>{const rr=hop4LotoHistory(data,hop4Store(),count,range.value,day().slice(0,7),mode.value==='locked');out.replaceChildren();if(!rr.length){out.append(E('small','Chưa có bản thử đủ dữ liệu.'));return}const win=rr.filter(r=>r.w.length).length,nhay=rr.reduce((s,r)=>s+r.total,0),head=E('div');head.className='u2462-h4-summary';for(const [k,v] of [['Ngày trúng',win+'/'+rr.length],['Tỷ lệ',(100*win/rr.length).toFixed(1)+'%'],['Nháy',String(nhay)]]){const t=E('div');t.append(E('small',k),E('strong',v));head.append(t)}out.append(head,E('small','Hồi cứu không chứng minh lợi thế tương lai. ★ bản thử có giờ lưu.'));for(const r of rr.slice().reverse()){const line=E('div');line.className='u2462-h4-day';line.append(E('strong',r.date.slice(8)+'/'+r.date.slice(5,7)+(r.locked?' ★':'')),chips(r.a,r.h,true,true),E('small',r.w.length?'Trúng '+r.w.join(' ')+' · '+r.total+' nháy':'Trượt'));out.append(line)}};range.onchange=mode.onchange=paint;paint()}
+function hop4LotoCard(r,count,live=false){const c=hop4Loto(r,hop4Store(),count),b=btn('',()=>hop4LotoDialog(count)),label=count===1?'BTL · ĐB 3–5':'STL · HỢP 4';const hit=!!c?.w.length,done=r.z?.length===27;b.className=live?'u242-tile '+(hit?'u242-win':done&&c?'u242-miss':'u242-wait'):'u243-row '+(hit?'u243-win':done&&c?'u243-miss':'');b.setAttribute('aria-label',label+' · lịch sử');const title=E('span',label);title.className='u243-label';const center=chips(c?.a||[],c?.h||[],true,done);center.classList.add('u243-center');const meta=E('small',!c?'Thiếu nguồn':r.z?.length?c.w.length+'/'+c.a.length+' số · '+c.total+' nháy'+(done?'':' · LIVE'):(c.locked?'Đã lưu · LS ›':'Thử nghiệm · LS ›'));meta.className='u243-meta';b.append(title,center,meta);return b}
+function hop4Save(r){const now=new Date(Date.now()+25200000).toISOString(),old=hop4Store();if(!r||r.date!==day()||r.z?.length||partial[r.date]?.length||Object.hasOwn(old,r.date)||!r.hop4?.a?.length||!auditPrelock(r.date,{time:now}))return alert('Không thể lưu bản thử: đã khóa, thiếu nguồn hoặc quá giờ.');const snap={time:now,source:r.hop4.source,a:r.hop4.a.slice(),btl:r.hop4.btl};if(!hop4Snap(r.date,snap))return alert('Nguồn không hợp lệ.');try{localStorage.setItem(H4_STORAGE,JSON.stringify({...old,[r.date]:snap}))}catch{return alert('Không lưu được bản thử.')}paint()}
+function paintH4Entry(){if(!h4Entry.open)return;h4EntryBody.replaceChildren();const raw=data.at(-1);if(!raw?.hop4?.a?.length){h4EntryBody.append(E('small','Chưa có kỳ nguồn đầy đủ'));return}const saved=hop4Store(),locked=hop4Snap(raw.date,saved[raw.date]),p=locked?saved[raw.date]:raw.hop4,score=hop4Score(p.a,row(raw).z||[]);h4EntryBody.append(E('small',raw.date+' · '+(locked?'Đã lưu bản thử':'Chưa lưu · kiểm định giấy')),chips(score.a,score.h,true,row(raw).z?.length===27),E('small',row(raw).z?.length===27?score.won.length+'/'+score.all.length+' bộ trúng X2':row(raw).z?.length?'LIVE tạm: '+score.won.length+' bộ trúng':'Chưa có kết quả'),btn('Lịch sử X2',hop4Dialog));if(!locked&&raw.date===day()&&!row(raw).z?.length)h4EntryBody.append(btn('Lưu bản thử',()=>hop4Save(raw)))}
+function hop4Dialog(){const {body}=dialog('HỢP 4 MỚI · LỊCH SỬ X2'),bar=E('div'),out=E('div'),range=E('select'),mode=E('select');bar.className='u2462-h4-controls';for(const n of ['month',7,15,30,35,60,90]){const o=E('option',n==='month'?'Tháng này':n+' kỳ');o.value=String(n);range.append(o)}for(const [v,label] of [['raw','Lịch sử tính lại / bản lưu'],['locked','Chỉ bản thử đã lưu']]){const o=E('option',label);o.value=v;mode.append(o)}range.value='month';mode.value='raw';range.setAttribute('aria-label','Khoảng lịch sử');mode.setAttribute('aria-label','Loại kiểm định');bar.append(range,mode);body.append(E('small','X2 · mô phỏng 100.000đ/bộ · hệ số 17. Không phải giao dịch thật. Công thức được chọn sau khi xem lịch sử.'),bar,out);
+ const render=()=>{const rr=hop4History(data,hop4Store(),range.value,day().slice(0,7),mode.value==='locked');out.replaceChildren();if(!rr.length){out.append(E('p','Chưa có kỳ đủ dữ liệu trong khoảng này.'));return}let all=0,won=0,net=0,win=0;for(const r of rr){all+=r.all.length;won+=r.won.length;net+=r.net;win+=+(r.won.length>0)}const head=E('div');head.className='u2462-h4-summary';for(const [k,v] of [['Ngày X2',win+'/'+rr.length],['Bộ trúng',won+'/'+all],['Lãi/lỗ mô phỏng',signed(net)+'đ']]){const tile=E('div');tile.append(E('small',k),E('strong',v));head.append(tile)}out.append(head,E('small','Vốn giả lập: '+fmt(all*H4_UNIT)+'đ · Nhận: '+fmt(won*17*H4_UNIT)+'đ'));for(const r of rr.slice().reverse()){const item=E('details'),line=E('summary'),sub=E('div');item.className='u2462-h4-day';const st=E('strong',r.won.length+'/'+r.all.length+' bộ · '+signed(r.net)+'đ');st.className=r.won.length?'u247-good':'u247-bad';const left=E('span');left.append(E('strong',r.date.slice(8)+'/'+r.date.slice(5,7)+' · '+r.a.length+'s'),E('small',r.w.length?'Về '+r.w.join(' '):'Không về'));line.append(left,st);sub.append(chips(r.a,r.h,true,true),E('small',(r.locked?'Bản thử có giờ lưu':'Tính lại')+' · nguồn '+r.source),E('small','Về: '+(r.w.join(' ')||'—')+' · bộ trúng: '+(r.won.map(v=>v.join('-')).join(' · ')||'—')));item.append(line,sub);out.append(item)}};
+ range.onchange=mode.onchange=render;render()}
 function row(raw){if(!raw)return null;let saved=locks[raw.date],a=raw.z||[],b=partial[raw.date]||[];return {...raw,...saved,trial:{...raw.trial,...saved?.trial},trialBaseStl:saved?.trial?saved.lo?.[1]:raw.lo?.[1],z:a.length>=b.length?a:b}}
 // Read-only bridge for the Capital combination viewer. A locked daily snapshot takes precedence.
 window.royalHopWideForDate=date=>{
@@ -63,9 +87,16 @@ window.royalXiSourceForDate=(date,key)=>{
  const locked=extract(saved),raw=Array.isArray(locked)?locked:extract(r),numbers=uniq(raw);
  return numbers.length?{date,numbers,locked:Array.isArray(locked)}:null;
 };
-function isLocked(r,i){let s=locks[r.date];return !!(s&&(i>=20&&i<=23?s.trial?.hop6:i>=24&&i<=27?s.trial?.hopWide:i===33?s.lo?.[2]:i===34?s.lo?.[1]:((i>=36&&i<=38)||i===42)?s.vip:((i>=39&&i<=41)||i===43)?s.le:i>=7?s.trial:i===5||i===6?s.xi?.[i-4]:s.lo?.[Math.min(i,2)]))}
+function isLocked(r,i){let s=locks[r.date];if(i===44)return !!(s?.stlDG2?.length===2&&auditPrelock(r.date,s));return !!(s&&(i>=20&&i<=23?s.trial?.hop6:i>=24&&i<=27?s.trial?.hopWide:i===33?s.lo?.[2]:i===34?s.lo?.[1]:((i>=36&&i<=38)||i===42)?s.vip:((i>=39&&i<=41)||i===43)?s.le:i>=7?s.trial:i===5||i===6?s.xi?.[i-4]:s.lo?.[Math.min(i,2)]))}
 function stats(r,i){let a=numbers(r,i),k=kinds[i],f={};for(let n of r.z||[])f[n]=(f[n]||0)+1;let h=a.map(n=>f[n]||0),w=a.filter((n,j)=>h[j]);return {a,h,w,k,won:k?combo(w,k):[],all:k?combo(a,k):[],total:h.reduce((a,b)=>a+b,0)}}
-function describe(r,i){let c=stats(r,i),hit=c.k?c.won.length:c.w.length;return {c,hit,st:hit?'TRÚNG':r.z?.length===27?'TRƯỢT':'ĐANG CHỜ'}}
+// U24.62: separate replay from snapshots that carry a local pre-cutoff timestamp.
+function auditPrelock(date,snap){const t=snap?.time;if(typeof t!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(t)||t.slice(0,10)!==date)return false;const hh=+t.slice(11,13),mm=+t.slice(14,16),ss=+t.slice(17,19);return hh<24&&mm<60&&ss<60&&hh*60+mm<18*60+14&&Number.isFinite(Date.parse(t))}
+function auditTopRows(raw,snapshots,limit,lockedOnly=false){const list=raw.filter(r=>Array.isArray(r.z)&&r.z.length===27&&r.z.every(n=>/^\d{2}$/.test(n))).slice(-limit),ids=[0,44,1,2,3,4,33,20,21,22,23],verified=list.filter(r=>auditPrelock(r.date,snapshots[r.date])).length;
+ const rows=ids.map(i=>{let days=0,w=0;for(const r of list){let q=r;if(lockedOnly){const snap=snapshots[r.date];if(!auditPrelock(r.date,snap))continue;q={...snap,z:r.z}}const a=numbers(q,i),expected=i===0?1:(i===1||i===44)?2:i>=20&&i<=23?6:4;if(a.length!==expected)continue;days++;const c=stats(q,i);w+=Number(c.k?c.won.length>0:c.w.length>0)}return {i,days,w}});return {total:list.length,verified,rows}}
+function topAuditPanel(){const d=E('details'),bar=E('div'),period=E('select'),mode=E('select'),out=E('div');d.className='u2462-audit';d.append(E('summary','Kiểm định TOP LÔ · trúng thực tế'),bar,out);bar.className='u2462-audit-controls';for(const n of [7,15,30,60,90]){let o=E('option',n+' kỳ');o.value=String(n);period.append(o)}period.value='30';for(const [v,label] of [['raw','Hồi cứu từ dữ liệu'],['locked','Chỉ bản khóa có giờ']]){let o=E('option',label);o.value=v;mode.append(o)}mode.value='raw';period.setAttribute('aria-label','Khoảng kiểm định');mode.setAttribute('aria-label','Nguồn đối chiếu');bar.append(period,mode);
+ const labels={0:'BTL riêng',1:'STL V7 cũ · ≥1 số',44:'STL ĐB + G2 · ≥1 số',2:'V7 · ≥1 số',3:'V7 · xiên 2',4:'V7 · xiên 3',33:'V7 · xiên 4',20:'HỢP 6 · ≥1 số',21:'HỢP 6 · xiên 2',22:'HỢP 6 · xiên 3',23:'HỢP 6 · xiên 4'};
+ const paint=()=>{if(!d.open)return;let z=auditTopRows(data,locks,+period.value,mode.value==='locked');out.replaceChildren(E('small',z.verified+'/'+z.total+' kỳ có giờ khóa trước 18:14 VN (giờ lưu trên thiết bị)'));let t=E('table');let head=E('tr');for(const n of ['Phương án','Trúng/Tổng','Tỷ lệ'])head.append(E('th',n));t.append(head);for(const r of z.rows){let tr=E('tr');tr.append(E('td',labels[r.i]),E('td',r.w+'/'+r.days),E('td',r.days?(100*r.w/r.days).toFixed(1)+'%':'—'));t.append(tr)}out.append(t,E('small','Lô về ít nhất 1 số không đồng nghĩa trúng xiên hoặc có lãi. HỢP 6 là đối chứng thử nghiệm.'))};period.onchange=mode.onchange=paint;d.ontoggle=paint;return {d,paint}}
+function describe(r,i){let c=stats(r,i),hit=c.k?c.won.length:c.w.length;return {c,hit,st:!c.a.length?'THIẾU NGUỒN':hit?'TRÚNG':r.z?.length===27?'TRƯỢT':'ĐANG CHỜ'}}
 function copy(str){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(str).catch(()=>prompt('COPY',str));else prompt('COPY',str)}
 function txt(r,i){let c=stats(r,i);return c.k?c.all.map(x=>x.join('-')).join('\n'):c.a.join(' ')}
 function chips(a,h=[],show=false,final=false){let g=E('div');g.className='u241-chips u243-chips';a.forEach((n,j)=>{let b=E('span',n+(show&&h[j]?'×'+h[j]:''));if(h[j])b.className='u241-hit';else if(final)b.className='u247-miss-num';g.append(b)});return g}
@@ -113,7 +144,7 @@ function hopCard(r,open){
  let balls=chips(c.a,c.h,true,r.z?.length===27);balls.classList.add('u2411-hop-balls');
  let bar=E('div');bar.className='u2411-hop-metrics';
  for(let j of [21,22,23]){let q=stats(r,j),v=E('span','X'+q.k+' · '+(r.z?.length?q.won.length+'/'+q.all.length:q.all.length)+' bộ');if(q.won.length)v.classList.add('u247-good');bar.append(v)}
- card.append(head,balls,bar,E('small',(isLocked(r,20)?'Đã khóa':r.z?.length?describe(r,20).st:'Chưa khóa')+' · Xem từng bộ ›'));return card
+ card.append(head,balls,bar,E('small',(isLocked(r,20)?'Đã khóa':r.z?.length?describe(r,20).st:'Chưa khóa')+' · Xem từng bộ ›'),E('small','Thử nghiệm · Không bảo đảm chứa đủ Tứ thủ V7'));return card
 }
 function hopDialog(initial=21,date=null){
  let {d,body}=dialog('♛ HỢP 6 ĐỒNG THUẬN'),tabs=E('div'),content=E('div'),topBox=E('div');d.classList.add('u2411-hop-dialog');tabs.className='u2411-hop-tabs';topBox.className='u2411-hero';body.append(topBox,tabs,content);
@@ -138,7 +169,7 @@ function portraitHistory(rr,i){
  rect(0,0,width,canvas.height,0,colors.base);rect(8,8,width-16,49,8,dark?'#163e30':'#e7ebdd','#947546');
  text('ROYAL · '+names[i].toUpperCase(),17,24,22,colors.gold,true,'left',width-34);
  text(rr.at(-1).date+' đến '+rr[0].date,17,43,13,colors.muted,false,'left',width-34);
- let sum=entries.reduce((a,{c,hit})=>{a.days++;a.win+=+(hit>0);a.nhay+=c.total;a.w+=c.won.length;a.b+=c.all.length;a.two+=+(c.w.length>=2);return a},{days:0,win:0,nhay:0,w:0,b:0,two:0});
+ let sum=entries.reduce((a,{c,hit})=>{if(!c.a.length)return a;a.days++;a.win+=+(hit>0);a.nhay+=c.total;a.w+=c.won.length;a.b+=c.all.length;a.two+=+(c.w.length>=2);return a},{days:0,win:0,nhay:0,w:0,b:0,two:0});
  let summary=[['NGÀY TRÚNG',sum.win+'/'+sum.days],kinds[i]?['BỘ TRÚNG',sum.w+'/'+sum.b]:['TỔNG NHÁY',String(sum.nhay)],kinds[i]?['TỶ LỆ',Math.round(sum.win/sum.days*100)+'%']:['NGÀY ≥2 SỐ',sum.two+'/'+sum.days]];
  let cardW=(width-20-12)/3;
  for(let j=0;j<3;j++){let x=10+j*(cardW+6);rect(x,64,cardW,43,6,dark?'#1b4936':'#e6ecd9','#826a3f');text(summary[j][0],x+cardW/2,76,11,colors.muted,true,'center',cardW-6);text(summary[j][1],x+cardW/2,94,19,j===0?colors.green:colors.gold,true,'center',cardW-6)}
@@ -173,10 +204,10 @@ function historyImage(rr,i){
   pngTable('ROYAL_TONG_HOP_STL_V7_'+rr[0]?.date+'.png','ROYAL · TỔNG HỢP STL / V7',range+' · Xanh: số về · ★: kỳ đã khóa',headers,[...totals,...rows],totals.length);return
  }
  let mark=(r,j)=>{let {c,hit}=describe(r,j);return c.k?{text:c.won.length+'/'+c.all.length,good:hit>0}:numCell(c)};
- let columns=i<0?[['Ngày',86],['BTL',86],['STL',142],['V7',230],['X2',82],['X3',82],['KQ',94]]:[['Ngày',90],['Dàn số',365],['Kết quả',142],['Trạng thái',125]];
- let sums=i<0?['Ngày về',...main.map(j=>{let v=rr.filter(r=>describe(r,j).hit>0).length;return v+'/'+rr.length}),'—']:['Tổng',rr.filter(r=>describe(r,i).hit>0).length+'/'+rr.length+' ngày',kinds[i]?rr.reduce((s,r)=>s+stats(r,i).won.length,0)+' bộ':rr.reduce((s,r)=>s+stats(r,i).total,0)+' nháy','—'];
+ let columns=i<0?[['Ngày',86],['BTL',86],['STL ĐB+G2',142],['V7',230],['X2',82],['X3',82],['KQ',94]]:[['Ngày',90],['Dàn số',365],['Kết quả',142],['Trạng thái',125]];
+ let sums=i<0?['Ngày về',...main.map(j=>{let list=rr.filter(r=>numbers(r,j).length),v=list.filter(r=>describe(r,j).hit>0).length;return v+'/'+list.length}),'—']:['Tổng',rr.filter(r=>describe(r,i).hit>0).length+'/'+rr.length+' ngày',kinds[i]?rr.reduce((s,r)=>s+stats(r,i).won.length,0)+' bộ':rr.reduce((s,r)=>s+stats(r,i).total,0)+' nháy','—'];
  let rows=rr.map(r=>{if(i<0)return [short(r)+(isLocked(r,2)?'★':''),...main.map(j=>mark(r,j)),{text:describe(r,2).st,good:describe(r,2).hit>0}];let {c}=describe(r,i);return [short(r),numCell(c),{text:c.k?c.won.length+'/'+c.all.length+' bộ':c.w.length+'/'+c.a.length+' số · '+c.total+' nháy',good:c.k?c.won.length>0:c.total>0},isLocked(r,i)?'★ Đã khóa':r.z?.length?describe(r,i).st:'Chưa khóa']});
- pngTable('ROYAL_LICH_SU_'+rr[0]?.date+'.png','ROYAL · '+(i<0?'LỊCH SỬ V7':names[i]),range+' · Xanh: số về'+(i<0?' · ★: kỳ đã khóa':''),columns,[sums,...rows],1);
+ pngTable('ROYAL_LICH_SU_'+rr[0]?.date+'.png','ROYAL · '+(i<0?'LỊCH SỬ TOP LÔ':names[i]),range+' · Xanh: số về'+(i<0?' · ★: kỳ đã khóa':''),columns,[sums,...rows],1);
 }
 function detailsInto(box,r,i,{frequency=true,unit=null}={}){
  let {c,st}=describe(r,i),complete=r.z?.length===27;
@@ -193,37 +224,28 @@ function chooseTop(){return row(data.at(-1))}
 function renderTop(){
  let r=chooseTop();topGrid.replaceChildren();topDetail.replaceChildren();references.replaceChildren();hopBox.replaceChildren();
  if(!r){mainStatus.textContent=loadStatus;return}
- mainStatus.textContent=r.date+' · '+(locks[r.date]?'Đã khóa':'Chưa khóa')+(r.z?.length===27?' · Đã có kết quả':r.z?.length?' · LIVE '+r.z.length+'/27':' · Dự đoán');
- for(let i of main){let {c,hit,st}=describe(r,i),b=btn('',()=>{topOpen=topOpen===i?-1:i;renderTop()});
- b.className='u243-row '+(hit?'u243-win':st==='TRƯỢT'?'u243-miss':'');b.setAttribute('aria-expanded',String(topOpen===i));b.setAttribute('aria-label',names[i]+' chi tiết');
- let title=E('span',i===0?'♛ BTL':i===3?'XIÊN 2':i===4?'XIÊN 3':names[i]);title.className='u243-label';
- let center=c.k?E('strong',r.z?.length?c.won.length+'/'+c.all.length+' bộ':c.all.length+' bộ'):chips(c.a,c.h,true,r.z?.length===27);center.classList.add('u243-center');
- let meta=E('small',r.z?.length?(c.k?st:c.w.length+'/'+c.a.length+' số · '+c.total+' nháy'):'›');meta.className='u243-meta';b.append(title,center,meta);topGrid.append(b)}
+ mainStatus.textContent=r.date+' · '+(hop4Snap(r.date,hop4Store()[r.date])?'Đã lưu bản thử':'Chưa lưu bản thử')+(r.z?.length===27?' · Đã có kết quả':r.z?.length?' · LIVE '+r.z.length+'/27':' · Dự đoán');
+ for(const count of [1,2])topGrid.append(hop4LotoCard(r,count));
+ const oldSTL=document.querySelector('.royal-stl-inline');if(oldSTL)oldSTL.hidden=true;
  if(topOpen>=0){detailsInto(topDetail,r,topOpen);topDetail.append(btn('Thu gọn',()=>{topOpen=-1;renderTop()}))}
- if(numbers(r,20).length)hopBox.append(hopCard(r,()=>hopDialog(21)));
+ // V7 and V7-derived HỢP 6 are kept in the comparison dialog, not on the main view.
  for(let [label,nums] of [['LÊ8',r.le],['VIP5',r.vip]])if(nums?.length){let line=E('div'),list=E('span',nums.join(' '));line.append(E('small',label),list,btn('Copy',()=>copy(nums.join(' '))));references.append(line)}
 }
 function renderLive(){
  let r=row(data.find(r=>r.date===day()));grid.replaceChildren();detail.replaceChildren();hopLive.replaceChildren();
  if(!r){status.textContent='Chưa có dàn hôm nay · '+loadStatus;liveSource.textContent='';footer.textContent='';return}
- status.textContent=r.date+' · '+(r.z?.length||0)+'/27 · '+(locks[r.date]?'Đã khóa':'Chưa khóa');
+ status.textContent=r.date+' · '+(r.z?.length||0)+'/27 · '+(hop4Snap(r.date,hop4Store()[r.date])?'Đã lưu bản thử HỢP 4':'Chưa lưu bản thử HỢP 4');
  const meta=liveMeta[r.date];liveSource.textContent=r.z?.length===27&&(data.find(x=>x.date===r.date)?.z?.length===27)?'Nguồn: MASTER · 27 giải':meta?'Nguồn: '+meta.source+' · '+new Date(meta.at).toLocaleTimeString('vi-VN',{timeZone:'Asia/Tokyo',hour12:false})+' JP · '+(r.z?.length===27?'Đủ 27 giải (chờ MASTER)':'Tạm tính'):'Chưa có kết quả LIVE';
- let hitNums=new Set(),hits=0,wins=[0,0,0];
- for(let i of [...main,33]){let {c,hit,st}=describe(r,i);c.w.forEach(n=>hitNums.add(n));hits+=+(hit>0);if(c.k)wins[c.k-2]=c.won.length;
- let b=btn('',()=>{liveOpen=liveOpen===i?-1:i;renderLive()});b.className='u242-tile '+(hit?'u242-win':st==='TRƯỢT'?'u242-miss':'u242-wait');b.setAttribute('aria-expanded',String(liveOpen===i));b.append(E('span',i===3?'XIÊN 2 V7':i===4?'XIÊN 3 V7':i===33?'X4 V7 · đối chứng':names[i]));
- if(!c.k){let nums=E('span');nums.className='u242-nums';c.a.forEach((n,j)=>{let v=E('span',n);v.className='u2427-live-ball'+(c.h[j]?' u242-hit':'');if(c.h[j]>1){let badge=E('sup',String(c.h[j]));badge.className='u2427-live-nhay';v.append(badge)}nums.append(v)});b.append(nums)}
- else b.append(E('small',c.w.length+'/'+c.a.length+' số về'));
- b.append(E('strong',hit+'/'+(c.k?c.all.length:c.a.length)+(c.k?' bộ':' số · '+c.total+'N')));grid.append(b)}
- footer.textContent=hits+'/6 mục trúng · '+(r.z||[]).filter(n=>hitNums.has(n)).length+' nháy riêng · X2 '+wins[0]+' · X3 '+wins[1]+' · X4 đối chứng '+wins[2];
- if(liveOpen>=0){detailsInto(detail,r,liveOpen);detail.append(btn('Thu gọn',()=>{liveOpen=-1;renderLive()}))}
- if(numbers(r,20).length)hopLive.append(hopCard(r,()=>hopDialog(21,r.date)));
+ const hitNums=new Set();let hits=0;for(const count of [1,2]){const q=hop4Loto(r,hop4Store(),count);if(q?.w.length){hits++;q.w.forEach(n=>hitNums.add(n))}grid.append(hop4LotoCard(r,count,true))}
+ footer.textContent=hits+'/2 mục BTL/STL HỢP 4 trúng · '+(r.z||[]).filter(n=>hitNums.has(n)).length+' nháy riêng';
+ const saved=hop4Store()[r.date],p=hop4Snap(r.date,saved)?saved:r.hop4;if(p?.a?.length){const c=hop4Score(p.a,r.z||[]),box=E('div');box.className='u2462-h4';box.append(E('strong','HỢP 4 mới · X2 · thử nghiệm'),chips(c.a,c.h,true,r.z?.length===27),E('small',(r.z?.length===27?'Đã đối chiếu':r.z?.length?'LIVE tạm':'Chờ kết quả')+' · '+c.won.length+'/'+c.all.length+' bộ'),btn('Lịch sử X2',hop4Dialog));hopLive.append(box)}
 }
-function paint(){renderTop();renderLive();hopRefresh?.()}
+function paint(){renderTop();renderLive();hopRefresh?.();audit.paint();paintH4Entry()}
 function mount(){let home=document.querySelector('.royalhome');if(home&&!home.contains(panel))home.append(panel);let target=document.querySelector('#panel-loto');if(target){if(target.firstElementChild!==top)target.prepend(top);let audit=target.querySelector('.royal-lo-audit');if(audit)audit.remove()}}
 function lock(){
  let r=chooseTop(),t=new Date(Date.now()+25200000).toISOString(),old=readStore();locks=old.locked||{};
  if(!r||r.date!==day()||locks[r.date]||r.z?.length||partial[r.date]?.length||t.slice(11,16)>='18:14')return alert('Không thể khóa kỳ này hoặc dàn đã khóa.');
- let snap={lo:r.lo,xi:r.xi,compare:r.compare,vip:r.vip,le:r.le,trial:r.trial,time:t};locks={...locks,[r.date]:snap};
+ let snap={...(r.stlDG2?.length===2?{stlDG2:r.stlDG2.slice()}:{}),lo:r.lo,xi:r.xi,compare:r.compare,vip:r.vip,le:r.le,trial:r.trial,time:t};locks={...locks,[r.date]:snap};
  try{localStorage.setItem(STORAGE,JSON.stringify({...old,locked:locks}))}catch{locks=old.locked||{};return alert('Không lưu được bản khóa.')}
  paint();
 }
@@ -231,17 +253,17 @@ function dialog(title){let d=E('dialog'),bar=E('div'),body=E('div'),close=btn('�
 function history(initial='all'){
  let {body}=dialog('LỊCH SỬ · TỨ THỦ & XIÊN'),bar=E('div'),out=E('div'),from=E('input'),to=E('input'),sel=E('select'),stake=E('input'),periods=E('div'),sbox=E('div');bar.className='u247-filters';periods.className='u243-actions';sbox.className='u247-stake';
  from.type=to.type='date';from.value=day().slice(0,7)+'-01';to.value=day();stake.type='number';stake.min='1';stake.step='1';stake.setAttribute('aria-label','VND mỗi bộ');
- let all=E('option','Tổng hợp V7');all.value='all';sel.append(all);let mix=E('option','Tổng hợp STL / V7');mix.value='compare';sel.append(mix);let h6=E('option','So sánh HỢP 6 / V7');h6.value='hop';sel.append(h6);
- let groups=[['V7 · chính thức',[0,1,2,3,4,33]],['HỢP 6 · thử nghiệm',[20,21,22,23]],['HỢP rộng · đối chứng',[24,25,26,27]],['STL thử / hợp',[9,10,17,18,19,34,35]],['V11',[7,28,29]],['TOP4',[8,30,31,11,12,13,14]],['HỢP 5',[15,16,32]],['VIP5',[42,36,37,38]],['LÊ8',[43,39,40,41]],['Dàn xiên cũ',[5,6]]];
+ let all=E('option','Tổng hợp TOP LÔ');all.value='all';sel.append(all);let mix=E('option','Tổng hợp STL / V7');mix.value='compare';sel.append(mix);let h6=E('option','So sánh HỢP 6 / V7');h6.value='hop';sel.append(h6);
+ let groups=[['TOP LÔ',[0,44,2,3,4,33,1]],['HỢP 6 · thử nghiệm',[20,21,22,23]],['HỢP rộng · đối chứng',[24,25,26,27]],['STL thử / hợp',[9,10,17,18,19,34,35]],['V11',[7,28,29]],['TOP4',[8,30,31,11,12,13,14]],['HỢP 5',[15,16,32]],['VIP5',[42,36,37,38]],['LÊ8',[43,39,40,41]],['Dàn xiên cũ',[5,6]]];
  for(let [label,ids] of groups){let group=E('optgroup');group.label=label;for(let i of ids){let o=E('option',names[i]);o.value=String(i);group.append(o)}sel.append(group)}
  sel.value=String(initial);stake.value=String(stakeFor(Number(initial)));
  for(let n of [7,14,30,90])periods.append(btn(n+' kỳ',()=>{let a=data.map(row).filter(r=>r.z?.length===27);if(a.length){from.value=a.slice(-n)[0].date;to.value=a.at(-1).date;render()}}));
  periods.append(btn('Tháng này',()=>{from.value=day().slice(0,7)+'-01';to.value=day();render()}));
- const short={0:'BTL',1:'STL',2:'Tứ thủ',3:'X2',4:'X3',33:'X4',20:'Dàn số',21:'X2',22:'X3',23:'X4',24:'Dàn số',25:'X2',26:'X3',27:'X4',9:'BTL thử',10:'STL thử',17:'Dàn hợp',18:'Hợp X2',19:'Hợp X3',34:'Gốc X2',35:'Thử X2',7:'X2',28:'X3',29:'X4',8:'X2',30:'X3',31:'X4',11:'TOP1',12:'TOP2',13:'TOP3',14:'TOP4',15:'X2',16:'X3',32:'X4',42:'Dàn số',36:'X2',37:'X3',38:'X4',43:'Dàn số',39:'X2',40:'X3',41:'X4',5:'X3 cũ',6:'X4 cũ'};
- const groupLabels=['V7','HỢP 6','HỢP RỘNG','STL thử / hợp','V11','TOP4','HỢP 5','VIP5','LÊ8','Dàn xiên cũ'];
- const picker=window.royalGroupedPicker?.(sel,[['Tổng hợp',[['all','V7'],['compare','STL / V7'],['hop','Hợp 6 / V7']]],...groups.map(([,ids],j)=>[groupLabels[j],ids.map(i=>[String(i),short[i]||names[i]])])]);
+ const short={0:'BTL',1:'STL V7 cũ',44:'STL ĐB + G2',2:'Tứ thủ',3:'X2',4:'X3',33:'X4',20:'Dàn số',21:'X2',22:'X3',23:'X4',24:'Dàn số',25:'X2',26:'X3',27:'X4',9:'BTL thử',10:'STL thử',17:'Dàn hợp',18:'Hợp X2',19:'Hợp X3',34:'Gốc X2',35:'Thử X2',7:'X2',28:'X3',29:'X4',8:'X2',30:'X3',31:'X4',11:'TOP1',12:'TOP2',13:'TOP3',14:'TOP4',15:'X2',16:'X3',32:'X4',42:'Dàn số',36:'X2',37:'X3',38:'X4',43:'Dàn số',39:'X2',40:'X3',41:'X4',5:'X3 cũ',6:'X4 cũ'};
+ const groupLabels=['TOP LÔ','HỢP 6','HỢP RỘNG','STL thử / hợp','V11','TOP4','HỢP 5','VIP5','LÊ8','Dàn xiên cũ'];
+ const picker=window.royalGroupedPicker?.(sel,[['Tổng hợp',[['all','TOP LÔ'],['compare','STL / V7'],['hop','Hợp 6 / V7']]],...groups.map(([,ids],j)=>[groupLabels[j],ids.map(i=>[String(i),short[i]||names[i]])])]);
  sbox.append(E('small','VND/bộ (mô phỏng)'),stake);bar.append(from,to,sel);if(picker)bar.append(picker);bar.append(sbox);body.append(bar,periods,out);
- let tally=(rr,i)=>rr.reduce((a,r)=>{let {c,hit}=describe(r,i);a.days++;a.win+=+(hit>0);a.nhay+=c.total;a.b+=c.all.length;a.w+=c.won.length;return a},{days:0,win:0,nhay:0,b:0,w:0});
+ let tally=(rr,i)=>rr.reduce((a,r)=>{let {c,hit}=describe(r,i);if(!c.a.length)return a;a.days++;a.win+=+(hit>0);a.nhay+=c.total;a.b+=c.all.length;a.w+=c.won.length;return a},{days:0,win:0,nhay:0,b:0,w:0});
  const cell=(r,i)=>{let {c,hit}=describe(r,i),el=E('div');el.className='u247-hcell';if(c.k){el.append(E('span',c.won.length+'/'+c.all.length+' bộ'));el.classList.add(hit?'u247-good':'u247-bad')}else{el.append(chips(c.a,c.h,false,true));el.append(E('small',c.total+'N'))}return el};
  function render(){
   let u=Math.max(1,Math.min(1e8,Math.trunc(Number(stake.value)||1000))),i=sel.value==='all'?-1:sel.value==='compare'?-2:sel.value==='hop'?-3:Number(sel.value);sbox.style.display=i>=0&&kinds[i]?'flex':'none';out.replaceChildren();
@@ -261,15 +283,15 @@ function history(initial='all'){
    for(let r of rr){let sec=E('details'),sum=E('summary'),expand=E('div');sec.className='u247-hrow';sum.className='u248-mix-grid';sum.append(E('strong',r.date.slice(8)+'/'+r.date.slice(5,7)));for(let j of compareIds){let v=cell(r,j);v.append(E('small',isLocked(r,j)?'★':''));sum.append(v)}sec.append(sum,expand);sec.ontoggle=()=>{if(sec.open&&!expand.childNodes.length)for(let j of compareIds){let part=E('div');part.className='u247-expanded';detailsInto(part,r,j,{frequency:false});expand.append(part)}};out.append(sec)}
    out.append(E('small','★: kỳ đã khóa. STL HỢP chỉ là đối chứng, không thay V7.'));
   }else if(i<0){let statsBox=E('div');statsBox.className='u247-summary';for(let j of main){let s=tally(rr,j);let el=E('div');el.append(E('small',j===3?'X2 V7':j===4?'X3 V7':names[j]),E('strong',s.win+'/'+s.days),E('small',kinds[j]?s.w+' bộ':s.nhay+'N'));statsBox.append(el)}out.append(statsBox);
-   let hdr=E('div');hdr.className='u247-hhead u247-hgrid';for(let n of ['Ngày','BTL','STL','V7','X2 / X3'])hdr.append(E('span',n));out.append(hdr);
-   for(let r of rr){let sec=E('details'),summary=E('summary'),date=E('div'),xi=E('div');sec.className='u247-hrow';summary.className='u247-hgrid';date.append(E('strong',r.date.slice(8)+'/'+r.date.slice(5,7)),E('small',isLocked(r,2)?'★ Đã khóa':describe(r,2).st));xi.append(cell(r,3),cell(r,4));summary.append(date,cell(r,0),cell(r,1),cell(r,2),xi);sec.append(summary);
+   let hdr=E('div');hdr.className='u247-hhead u247-hgrid';for(let n of ['Ngày','BTL','STL ĐB+G2','V7','X2 / X3'])hdr.append(E('span',n));out.append(hdr);
+   for(let r of rr){let sec=E('details'),summary=E('summary'),date=E('div'),xi=E('div');sec.className='u247-hrow';summary.className='u247-hgrid';date.append(E('strong',r.date.slice(8)+'/'+r.date.slice(5,7)),E('small',isLocked(r,2)?'★ Đã lưu':describe(r,2).st+' · tính lại'));xi.append(cell(r,3),cell(r,4));summary.append(date,cell(r,0),cell(r,44),cell(r,2),xi);sec.append(summary);
     // Render expensive expanded rows only when requested.
     let expand=E('div');sec.append(expand);sec.ontoggle=()=>{if(sec.open&&!expand.childNodes.length){for(let j of main){let wrap=E('div');wrap.className='u247-expanded';detailsInto(wrap,r,j,{frequency:false});expand.append(wrap)}}};out.append(sec)}
   }else{let s=tally(rr,i);let streak=runStats(rr,i);out.append(E('p',s.win+'/'+s.days+' ngày trúng · '+s.nhay+' nháy'),E('small','Chuỗi trúng dài nhất '+streak.maxWin+' · Chuỗi trượt dài nhất '+streak.maxMiss));
    if(kinds[i]){let cost=s.b*u,pay=s.w*u*rates[kinds[i]];out.append(E('p',s.w+'/'+s.b+' bộ · Vốn '+fmt(cost)+' · Nhận '+fmt(pay)+' · Lãi/lỗ '+signed(pay-cost)+' VND'))}
    for(let r of rr){let {c,hit,st}=describe(r,i),sec=E('details'),sum=E('summary'),date=E('span',r.date.slice(8)+'/'+r.date.slice(5,7)),meta=E('span',st+' · '+(c.k?c.won.length+'/'+c.all.length+' bộ':c.w.length+'/'+c.a.length+' số · '+c.total+' nháy')),line=E('div');sec.className='u247-hrow';sum.className='u247-singlehead';meta.className=hit?'u247-good':'u247-bad';line.append(chips(c.a,c.h,true,true));if(isLocked(r,i))line.append(E('small','★ Đã khóa'));sum.append(date,line,meta);sec.append(sum);let detail=E('div');sec.append(detail);sec.ontoggle=()=>{if(sec.open&&!detail.childNodes.length)detailsInto(detail,r,i,{frequency:false,unit:kinds[i]?u:null})};out.append(sec)}
   }
-  out.append(E('small','★: dàn đã khóa trước giờ quay. Các kỳ không có ★ là thống kê theo công thức. Tiền chỉ là mô phỏng.'));
+  out.append(E('small','★: bản khóa cục bộ. STL ĐB+G2 dùng MASTER, chỉ có ★ nếu đã lưu riêng cặp STL mới trước giờ khóa. Tiền chỉ là mô phỏng.'));
  }
  from.onchange=to.onchange=stake.onchange=render;sel.onchange=()=>{picker?.royalSync();stake.value=String(stakeFor(Number(sel.value)));render()};render();
 }
@@ -290,9 +312,9 @@ function builder(initial='V7',initialK=2){
 }
 function compare(){
  let r=chooseTop();if(!r)return;let {d,body}=dialog('THỬ NGHIỆM / ĐỐI CHỨNG');d.classList.add('u2411-trial-dialog');
- body.append(E('small',r.date+' · Các dàn thử không thay V7 hoặc BTL/STL gốc.'));
+ body.append(E('small',r.date+' · BTL/STL cũ và V7 được giữ để đối chứng, không ghi đè lịch sử.'));
  if(numbers(r,20).length)body.append(hopCard(r,()=>{d.close();hopDialog()}));
- let comparisons=E('div');comparisons.className='u243-actions';comparisons.append(btn('So sánh HỢP 6 / V7',()=>{d.close();history('hop')}),btn('Tổng hợp STL / V7',()=>{d.close();history('compare')}));body.append(comparisons);
+ let comparisons=E('div');comparisons.className='u243-actions';comparisons.append(btn('So sánh HỢP 6 / V7',()=>{d.close();history('hop')}),btn('Tổng hợp STL / V7',()=>{d.close();history('compare')}));comparisons.append(btn('HỢP 4 mới · LS X2',()=>{d.close();hop4Dialog()}),btn('Lịch sử V7 cũ',()=>{d.close();history('all')}),btn('V7 · X2 cũ',()=>{d.close();history(3)}),btn('V7 · X3 cũ',()=>{d.close();history(4)}));comparisons.append(btn('BTL cũ · LS',()=>{d.close();history(0)}),btn('STL ĐB+G2 cũ · LS',()=>{d.close();if(window.royalOpenSTL)window.royalOpenSTL();else history(44)}));body.append(comparisons);const oldV7=E('details');oldV7.append(E('summary','V7 cũ · chi tiết'),chips(numbers(r,2)),btn('Lịch sử V7',()=>{d.close();history(2)}),btn('Khóa V7 cũ',lock));body.append(oldV7);
  let list=E('div');list.className='u2411-trials';body.append(list);
  const openHistory=i=>{d.close();history(i)};
  function trialCard(i,label,source,historyIds,wide=false){
@@ -314,11 +336,11 @@ function compare(){
  for(let [label,i,ids] of [['VIP5',42,[36,37,38]],['LÊ8',43,[39,40,41]]]){let box=E('div');box.className='u2411-expanded-ref';box.append(E('h4',label),chips(numbers(r,i)),btn('Ghép xiên',()=>{d.close();builder(label)}),btn('Lịch sử',()=>openHistory(i)));for(let j of ids)box.append(btn('X'+kinds[j]+' · LS',()=>openHistory(j)));refs.append(box)}body.append(refs);
  let legacy=E('details');legacy.append(E('summary','Đối chứng V8 / V9'));r.compare?.forEach((a,i)=>{if(a)legacy.append(E('h4','V'+(i+8)),chips(a),btn('Copy',()=>copy(a.join(' '))))});body.append(legacy);
 }
-actions.append(btn('Lịch sử',()=>history()),btn('Khóa dàn',lock),btn('Ghép xiên',builder),btn('Thử nghiệm',compare));
+actions.append(btn('Lịch sử HỢP 4',hop4Dialog),btn('Đối chứng V7 & phương án cũ',compare));
 function update(){
  let local=typeof rows!=='undefined'&&Array.isArray(rows)?rows:[];let input=[...new Map([...archive,...local].map(r=>[r[0],r])).values()].filter(r=>r.length===28&&r.slice(1).every((n,i)=>typeof n==='string'&&new RegExp('^\\d{'+(i<10?5:i<20?4:i<23?3:2)+'}$').test(n))).sort((a,b)=>a[0].localeCompare(b[0])).slice(-1186);
  let sig=JSON.stringify(input);if(sig===signature||input.length<455)return;signature=sig;worker?.terminate();worker=new Worker('./tu-thu-engine.js?v=2411');loadStatus='Đang tính từ dữ liệu MASTER';paint();
- worker.onmessage=e=>{if(e.data.error){loadStatus=e.data.error;paint();return}data=e.data.data;loadStatus='Đã đồng bộ MASTER';paint();window.dispatchEvent(new Event('royal-hopwide-ready'))};worker.onerror=()=>{loadStatus='Lỗi tính toán';paint()};worker.postMessage(input);
+ worker.onmessage=e=>{if(e.data.error){loadStatus=e.data.error;paint();return}const pairs=stlDG2Rows(input),h4=hop4Rows(input);data=e.data.data.map(r=>({...r,stlDG2:pairs.get(r.date)||[],hop4:h4.get(r.date)||null}));loadStatus='Đã đồng bộ MASTER';paint();window.dispatchEvent(new Event('royal-hopwide-ready'))};worker.onerror=()=>{loadStatus='Lỗi tính toán';paint()};worker.postMessage(input);
 }
 const old=window.royalLiveUpdate;
 window.royalSTLLiveSnapshot=d=>{let m=liveMeta[d];return m?{date:d,tails:(partial[d]||[]).slice(),source:m.source,at:m.at}:null};
