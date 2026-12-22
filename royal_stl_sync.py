@@ -107,11 +107,37 @@ def parse_kqnet(page,day):
 def fetch_kqnet(day):
     return parse_kqnet(read_page('https://ketquaxoso.net/xsmb-'+day.strftime('%d-%m-%Y')),day)
 
+def parse_xsviet(page,day):
+    """Exact-date station table, rejects placeholder, wrong station, and partial results."""
+    p=VisibleText();p.feed(page);text=re.sub(r'\s+', ' ', ' '.join(p.parts))
+    name,slug=station('mn',day);date=day.strftime('%d/%m/%Y')
+    head=re.search(r'Kết quả xổ số\s+'+re.escape(name)+r'\s+ngày\s+'+re.escape(date)+r'(?!\d)',text,re.I)
+    if not head:raise ValueError('XS Việt: sai đài/ngày')
+    tail=text[head.end():]
+    # Scope to the single station table before the head/tail statistics.
+    table=re.search(r'Giải\s+'+re.escape(name)+r'\s+(.*?)(?=Lô tô\s+'+re.escape(name)+r'|Cập nhật lúc|Kỳ trước|$)',tail,re.I)
+    if not table:raise ValueError('XS Việt: bảng chưa đủ')
+    labels=['G.ĐB (Giải Đặc biệt)','G.1 (Giải Nhất)','G.2 (Giải Nhì)','G.3 (Giải Ba)','G.4 (Giải Tư)','G.5 (Giải Năm)','G.6 (Giải Sáu)','G.7 (Giải Bảy)','G.8 (Giải Tám)']
+    out=[]
+    for label,count,width in zip(labels,COUNTS['mn'],WIDTHS['mn']):
+        hits=list(re.finditer(re.escape(label)+r'\s*',table[1],re.I))
+        if len(hits)!=1:raise ValueError('XS Việt: thiếu/trùng '+label)
+        nums=re.match(r'(?:[0-9]{'+str(width)+r'}(?![0-9])\s*){'+str(count)+r'}',table[1][hits[0].end():])
+        if not nums:raise ValueError('XS Việt: chưa đủ '+label)
+        remainder=table[1][hits[0].end()+nums.end():]
+        if re.match(r'[0-9]',remainder):raise ValueError('XS Việt: thừa số '+label)
+        out.extend(re.findall(r'[0-9]+',nums.group()))
+    return {'row':[day.isoformat(),*out],'station':slug,'source':'XS Việt'}
+
+def fetch_xsviet(day):
+    _,slug=station('mn',day)
+    return parse_xsviet(read_page('https://xsviet.com/xsmn/'+slug+'/'+day.strftime('%d-%m-%Y')+'/'),day)
+
 def fetch(region,day):
-    if region!='mb':return fetch_minhngoc(region,day)
     records=[];errors=[]
     with ThreadPoolExecutor(max_workers=2) as pool:
-        jobs=[('Minh Ngọc',pool.submit(fetch_minhngoc,region,day)),('Ketquaxoso.net',pool.submit(fetch_kqnet,day))]
+        fallback=('Ketquaxoso.net',pool.submit(fetch_kqnet,day)) if region=='mb' else ('XS Việt',pool.submit(fetch_xsviet,day))
+        jobs=[('Minh Ngọc',pool.submit(fetch_minhngoc,region,day)),fallback]
         for source,job in jobs:
             try:records.append(job.result())
             except Exception as e:errors.append(source+': '+str(e))
@@ -119,7 +145,6 @@ def fetch(region,day):
     if any(r['row']!=records[0]['row'] for r in records):raise ValueError('Nguồn khác nhau, không ghi đè')
     if errors:print(day,'; '.join(errors),file=sys.stderr)
     return {**records[0],'source':' + '.join(r['source'] for r in records)}
-
 def update():
     feed=json.loads(FEED.read_text());now=dt.datetime.now(VN);changed=False
     for region,cutoff in [('mb',dt.time(18,35)),('mn',dt.time(17,10))]:
@@ -128,16 +153,13 @@ def update():
         # Fetch the latest missing day first; an older missing day never blocks today's result.
         if not existing:begin=end
         else:begin=max(dt.date.fromisoformat(min(existing)),end-dt.timedelta(days=13))
-        if region=='mn':
-            begin=max(begin,dt.date.fromisoformat(max(existing))+dt.timedelta(days=1)) if existing else begin
         days=[begin+dt.timedelta(days=i) for i in range(max(0,(end-begin).days+1))]
-        if region=='mb':days.reverse()
+        days.reverse()
         for day in days:
             if day.isoformat() in existing:continue
             try:record=fetch(region,day)
             except Exception as e:
                 print(region,day,'chưa xác nhận:',str(e),file=sys.stderr)
-                if region=='mn':break
                 continue
             feed[region].append(record);existing.add(day.isoformat());changed=True
             print(region,day,'đã cập nhật',record['source'])
