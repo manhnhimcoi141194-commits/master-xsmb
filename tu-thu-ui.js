@@ -42,7 +42,7 @@ const panel=E('section'),grid=E('div'),detail=E('div'),status=E('small'),footer=
 panel.className='u241-score u243-live';detail.className='u241-detail';footer.className='u242-total';hopLive.className='u2411-hop-live';panel.append(E('h3','ROYAL LIVE SCORE'),status,liveSource,grid,footer,detail,hopLive);liveSource.className='u2427-live-source';grid.className='u247-live-grid';
 // Independent STL, computed only from the preceding calendar day's complete MASTER row.
 function stlDG2Rows(input){const map=new Map();for(const r of input){let d=new Date(Date.parse(r[0]+'T00:00:00Z')+86400000).toISOString().slice(0,10),x=r[1][0]+r[1].slice(-1),y=r[3].slice(0,2);if(x===y)y=[...y].map(c=>(+c+5)%10).join('');map.set(d,[x,y])}return map}
-// U24.74: fixed paper-test branch; separate from V7, old HỢP 6 and Capital.
+// U24.78: fixed paper-test branch; separate from V7, old HỢP 6 and Capital.
 // Four positions: G2.1 head, G1 middle + DB middle, G3.3 tail, DB 3+5.
 // Keep the previously tested G2 shadow fallback if its pair equals DB head+tail.
 const H4_STORAGE='royal.hop4.paper.v1',H4_UNIT=100000;
@@ -108,7 +108,7 @@ window.royalXiSourceForDate=(date,key)=>{
 };
 function isLocked(r,i){let s=locks[r.date];if(i===44)return !!(s?.stlDG2?.length===2&&auditPrelock(r.date,s));return !!(s&&(i>=20&&i<=23?s.trial?.hop6:i>=24&&i<=27?s.trial?.hopWide:i===33?s.lo?.[2]:i===34?s.lo?.[1]:((i>=36&&i<=38)||i===42)?s.vip:((i>=39&&i<=41)||i===43)?s.le:i>=7?s.trial:i===5||i===6?s.xi?.[i-4]:s.lo?.[Math.min(i,2)]))}
 function stats(r,i){let a=numbers(r,i),k=kinds[i],f={};for(let n of r.z||[])f[n]=(f[n]||0)+1;let h=a.map(n=>f[n]||0),w=a.filter((n,j)=>h[j]);return {a,h,w,k,won:k?combo(w,k):[],all:k?combo(a,k):[],total:h.reduce((a,b)=>a+b,0)}}
-// U24.74: separate replay from snapshots that carry a local pre-cutoff timestamp.
+// U24.78: separate replay from snapshots that carry a local pre-cutoff timestamp.
 function auditPrelock(date,snap){const t=snap?.time;if(typeof t!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(t)||t.slice(0,10)!==date)return false;const hh=+t.slice(11,13),mm=+t.slice(14,16),ss=+t.slice(17,19);return hh<24&&mm<60&&ss<60&&hh*60+mm<18*60+14&&Number.isFinite(Date.parse(t))}
 function auditTopRows(raw,snapshots,limit,lockedOnly=false){const list=raw.filter(r=>Array.isArray(r.z)&&r.z.length===27&&r.z.every(n=>/^\d{2}$/.test(n))).slice(-limit),ids=[0,44,1,2,3,4,33,20,21,22,23],verified=list.filter(r=>auditPrelock(r.date,snapshots[r.date])).length;
  const rows=ids.map(i=>{let days=0,w=0;for(const r of list){let q=r;if(lockedOnly){const snap=snapshots[r.date];if(!auditPrelock(r.date,snap))continue;q={...snap,z:r.z}}const a=numbers(q,i),expected=i===0?1:(i===1||i===44)?2:i>=20&&i<=23?6:4;if(a.length!==expected)continue;days++;const c=stats(q,i);w+=Number(c.k?c.won.length>0:c.w.length>0)}return {i,days,w}});return {total:list.length,verified,rows}}
