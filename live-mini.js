@@ -4,7 +4,7 @@ const read=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch{retu
 const E=(t,s,c)=>{let e=document.createElement(t);if(s!==undefined)e.textContent=s;if(c)e.className=c;return e};
 const counts=[1,1,2,6,4,6,3,4],labels=['ĐB','G1','G2','G3','G4','G5','G6','G7'];
 const state={}, opened=new Set();
-let totalOpen=false,legacyOpen=false,lastPaint=null;const ledgerKeys=["royalLedger","royalLoRecordsR11","royalXien.lock.v1","royalLE.lock.v1","royalLE.vip.v1"];let partial={},panel=E('details',undefined,'live37'),body=E('div'),date=E('input'),summary=E('summary','♛ ROYAL LIVE');
+let totalOpen=false,legacyOpen=false,lastPaint=null,liveDay='';const ledgerKeys=["royalLedger","royalLoRecordsR11","royalXien.lock.v1","royalLE.lock.v1","royalLE.vip.v1"];let partial={},panel=E('details',undefined,'live37'),body=E('div'),date=E('input'),summary=E('summary','♛ ROYAL LIVE');
 date.type='date';date.value=day();panel.append(summary,date,body);date.onchange=paint;
 const drawWindow=d=>Date.now()>=Date.parse(d+'T18:15:00+07:00')&&Date.now()<Date.parse(d+'T23:59:59+07:00');
 function groups(r){let i=1;return counts.map(n=>{let a=r.slice(i,i+n);i+=n;return a})}
@@ -42,8 +42,9 @@ function mount(){
   let home=document.querySelector('.royalhome'),today=day();
   if(document.hidden||!home||home.hidden)return;
   if(!home.contains(panel))home.append(panel);
-  if(home&&!home.hidden&&date.value===today&&drawWindow(today)&&!rows.some(r=>r[0]===today)&&!opened.has(today)){
-    opened.add(today);panel.open=true;
+  if(liveDay!==today){if(date.value===liveDay||!liveDay)date.value=today;liveDay=today;panel.open=false}
+  if(drawWindow(today)&&!opened.has(today)){
+    opened.add(today);date.value=today;panel.open=true;
   }
   paint();
 }

@@ -1,0 +1,5 @@
+ROYAL U25.02
+Chép 8 tệp ứng dụng trong ZIP vào thư mục royal, ghi đè tệp cùng tên. Giữ nguyên xsmb.csv và dữ liệu ứng dụng.
+Bản vá gồm U24.98–U25.01, bổ sung:
+LIVE SCORE và ROYAL LIVE thu gọn mặc định trước 18:15 VN / 20:15 JP, tự mở một lần mỗi ngày khi đến giờ. Có thể bấm tiêu đề ẩn/hiện thủ công bất cứ lúc nào.
+Tăng độ sáng tiêu đề và màu trạng thái LIVE, giữ nền tối Royal.

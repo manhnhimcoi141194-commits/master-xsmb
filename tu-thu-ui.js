@@ -38,8 +38,8 @@ const top=E('section'),mainStatus=E('small'),topGrid=E('div'),topDetail=E('div')
 top.className='u243-top';top.id='royal-tu-thu-inline';topGrid.className='u243-main';topDetail.className='u243-detail';actions.className='u243-actions';references.className='u243-reference';
 hopBox.className='u2411-hopbox';const extraRefs=E('details');extraRefs.className='royal-old-loto';extraRefs.append(E('summary','Tham khảo cũ · LÊ8 / VIP5'),references);top.append(E('h3','♛ TOP LÔ · MIỀN BẮC'),mainStatus,topGrid,topDetail,hopBox,actions,extraRefs);
 const audit=topAuditPanel();extraRefs.append(audit.d);
-const panel=E('section'),grid=E('div'),detail=E('div'),status=E('small'),footer=E('small'),hopLive=E('div'),liveSource=E('small');
-panel.className='u241-score u243-live';detail.className='u241-detail';footer.className='u242-total';hopLive.className='u2411-hop-live';panel.append(E('h3','ROYAL LIVE SCORE'),status,liveSource,grid,footer,detail,hopLive);liveSource.className='u2427-live-source';grid.className='u247-live-grid';
+const panel=E('details'),scoreTitle=E('summary','ROYAL LIVE SCORE'),grid=E('div'),detail=E('div'),status=E('small'),footer=E('small'),hopLive=E('div'),liveSource=E('small');panel.id='royal-live-score';
+panel.className='u241-score u243-live';detail.className='u241-detail';footer.className='u242-total';hopLive.className='u2411-hop-live';panel.append(scoreTitle,status,liveSource,grid,footer,detail,hopLive);liveSource.className='u2427-live-source';grid.className='u247-live-grid';
 // Independent STL, computed only from the preceding calendar day's complete MASTER row.
 function stlDG2Rows(input){const map=new Map();for(const r of input){let d=new Date(Date.parse(r[0]+'T00:00:00Z')+86400000).toISOString().slice(0,10),x=r[1][0]+r[1].slice(-1),y=r[3].slice(0,2);if(x===y)y=[...y].map(c=>(+c+5)%10).join('');map.set(d,[x,y])}return map}
 // U24.78: fixed paper-test branch; separate from V7, old HỢP 6 and Capital.
@@ -288,8 +288,17 @@ window.royalRefreshHomePicks=()=>{
  })
 };
 
+let scoreDay='',scoreAutoDay='';
+function scoreClock(){
+ const d=day();if(scoreDay!==d){scoreDay=d;panel.open=false}
+ const n=row(data.find(x=>x.date===d))?.z?.length||0;
+ const due=Date.now()>=Date.parse(d+'T18:15:00+07:00');
+ const title='ROYAL LIVE SCORE · '+n+'/27'+(!due?' · 20:15 JP':'');
+ if(scoreTitle.textContent!==title)scoreTitle.textContent=title;
+ if(due&&scoreAutoDay!==d&&panel.isConnected&&!panel.closest('[hidden]')&&!document.hidden){scoreAutoDay=d;panel.open=true}
+}
 function renderLive(){
-window.royalRefreshHomePicks?.();
+window.royalRefreshHomePicks?.();scoreClock();
  let r=row(data.find(r=>r.date===day()));grid.replaceChildren();detail.replaceChildren();hopLive.replaceChildren();
  if(!r){status.textContent='Chưa có dàn hôm nay · '+loadStatus;liveSource.textContent='';footer.textContent='';hopLive.append(headLiveCard(day(),liveMeta[day()]?.slots?.[0]?.[0]));return}
  status.textContent=r.date+' · '+(r.z?.length||0)+'/27 · '+(hop4Snap(r.date,hop4Store()[r.date])?'Đã lưu bản thử':'Chưa lưu bản thử');
@@ -439,5 +448,5 @@ window.royalHeadObservedDB=d=>liveMeta[d]?.slots?.[0]?.[0]||null;window.addEvent
 window.royalSTLLiveSnapshot=d=>{let m=liveMeta[d];return m?{date:d,tails:(partial[d]||[]).slice(),source:m.source,at:m.at}:null};
 window.royalLiveUpdate=(d,a,s)=>{old?.(d,a,s);const lens=[5,5,5,5,4,4,3,2],counts=[1,1,2,6,4,6,3,4];if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!Array.isArray(a)||a.length!==8||!a.every((g,i)=>Array.isArray(g)&&g.length===counts[i]))return;const source=String(s||'LIVE'),prev=liveMeta[d],slots=a.map((g,i)=>g.map((n,j)=>typeof n==='string'&&new RegExp('^\\d{'+lens[i]+'}$').test(n)?n:prev?.source===source?prev.slots[i][j]:null)),z=slots.flat().filter(Boolean).map(n=>n.slice(-2));if(!z.length||z.length<(partial[d]?.length||0))return;if(prev&&prev.source===source&&JSON.stringify(prev.slots)===JSON.stringify(slots))return;partial[d]=z;liveMeta[d]={source,at:Date.now(),slots};for(let key of Object.keys(partial))if(key<day()&&Object.keys(partial).length>4){delete partial[key];delete liveMeta[key]}paint();window.dispatchEvent(new Event('royal-stl-live'))};
 fetch('./xsmb.csv').then(r=>{if(!r.ok)throw Error();return r.text()}).then(t=>{archive=t.trim().split(/\r?\n/).slice(1).map(s=>s.split(','));update()}).catch(()=>{loadStatus='Chưa tải được lịch sử MASTER';paint();update()});
-window.addEventListener('royal-master-change',()=>{mount();update()});window.addEventListener('storage',e=>{if(e.key===STORAGE){locks=readStore().locked||{};paint()}});document.addEventListener('visibilitychange',()=>{if(!document.hidden){mount();update()}});setInterval(()=>{if(!document.hidden){mount();update()}},30000);mount();paint();
+window.addEventListener('royal-master-change',()=>{mount();update()});window.addEventListener('storage',e=>{if(e.key===STORAGE){locks=readStore().locked||{};paint()}});document.addEventListener('visibilitychange',()=>{if(!document.hidden){mount();update()}});setInterval(()=>{if(!document.hidden){mount();update()}},30000);setInterval(scoreClock,1000);window.addEventListener('royal-tab-change',scoreClock);mount();paint();
 })();
