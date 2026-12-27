@@ -1,0 +1,5 @@
+ROYAL U25.03
+Chép 8 tệp ứng dụng trong ZIP vào thư mục royal, ghi đè tệp cùng tên. Giữ nguyên xsmb.csv và dữ liệu ứng dụng.
+Gộp U24.98–U25.02. Trong Dàn số > 3D–4D > Liên thông 6T/5N, thêm lựa chọn 5N gốc / 7N mới và lịch sử 5N/7N.
+7N: 4N bỏ vị trí thứ 3 của 5N đã sắp tăng dần + 3BS từ nguồn Đề đầu V2-B. 5N mặc định; lựa chọn lưu riêng từng ngày. Không đổi hàng trăm hay 2D. Bản khóa cũ giữ nguyên.
+Lịch sử 7/15/30/60/90/180 kỳ, chấm riêng chữ số hàng nghìn ĐB, hồi cứu.

@@ -47,9 +47,12 @@ const allDigits=Array.from({length:10},(_,i)=>String(i));
 const cleanDigits=a=>uniq(Array.isArray(a)?a.filter(n=>typeof n==='string'&&/^\d$/.test(n)):[]);
 function ceFormulaHeads(r){return window.royalCEFormulaDate===r[0]&&window.royalCEFormulaHeads?window.royalCEFormulaHeads:royalCEHeadMap(r)}
 function selectedCEDigits(r,raw){
- const day=next(r[0]),saved=ceDigits[day]||{},hundDefault=cleanDigits(raw[royal3New]),thouDefault=cleanDigits((raw[royal4New]||[]).map(n=>n[0]));
+ const date=next(r[0]),saved=ceDigits[date]||{},hundDefault=cleanDigits(raw[royal3New]),five=cleanDigits((raw[royal4New]||[]).map(n=>n[0])),candidate=window.royalSevenRecord?.(date);
+ const fresh=candidate?.source===r[0]&&cleanDigits(candidate.base).join('')===five.join('')&&cleanDigits(candidate.seven).length===7?candidate:null;
+ const safeSaved=saved.sevenSource===r.join('|')&&cleanDigits(saved.sevenDefault).length===7?cleanDigits(saved.sevenDefault):null;
+ const seven=fresh?cleanDigits(fresh.seven):safeSaved,thouMode=saved.thouMode==='7'?'7':'5',thouDefault=thouMode==='7'?(seven||[]):five;
  const oldDrop=window.royalFourDropped(r,royal4New);
- return {hund:Array.isArray(saved.hund)?cleanDigits(saved.hund):hundDefault,thou:Array.isArray(saved.thou)?cleanDigits(saved.thou):thouDefault.filter(n=>!oldDrop.includes(n)),hundDefault,thouDefault};
+ return {hund:Array.isArray(saved.hund)?cleanDigits(saved.hund):hundDefault,thou:thouMode==='7'&&!seven?[]:Array.isArray(saved.thou)?cleanDigits(saved.thou):thouDefault.filter(n=>!oldDrop.includes(n)),hundDefault,thouDefault,five,seven,thouMode,sevenExtra:fresh?.extra||seven?.filter(n=>!five.includes(n))||[]};
 }
 window.royalCESelectHeads=(r,raw)=>{const d=selectedCEDigits(r,raw);return {...raw,[royal3New]:d.hund,[royal4New]:cross(d.thou,d.hund)}};
 function saveCEDigits(r,key,values){
@@ -60,6 +63,30 @@ function saveCEDigits(r,key,values){
  try{localStorage.setItem(ceDigitsKey,JSON.stringify(ceDigits))}catch{}
 }
 function resetCEDigits(r,key){const day=next(r[0]),saved={...(ceDigits[day]||{})};delete saved[key];if(Object.keys(saved).length)ceDigits[day]=saved;else delete ceDigits[day];if(key==='thou')saveFourSelection(r,royal4New,[]);try{localStorage.setItem(ceDigitsKey,JSON.stringify(ceDigits))}catch{}}
+function selectThouMode(r,mode){
+ const date=next(r[0]),v=selectedCEDigits(r,ceFormulaHeads(r));if(mode==='7'&&!v.seven)return;
+ const saved={...(ceDigits[date]||{}),thouMode:mode};delete saved.thou;
+ if(mode==='7'){saved.sevenSource=r.join('|');saved.sevenDefault=v.seven.slice()}
+ ceDigits[date]=saved;saveFourSelection(r,royal4New,[]);try{localStorage.setItem(ceDigitsKey,JSON.stringify(ceDigits))}catch{}
+ refreshCEDigits();
+}
+window.addEventListener('royal-seven-ready',()=>{const r=rows[+el('day').value];if(r&&(ceDigits[next(r[0])]?.thouMode==='7'||!ce.hidden))refreshCEDigits()});
+function openSevenHistory(r){
+ const dlg=make('dialog');dlg.className='v59dialog';const header=make('div');header.className='four-history-header';header.append(make('h3','Lịch sử hàng nghìn · 5N / 7N'),button('Đóng',()=>dlg.close()));
+ const sel=make('select'),body=make('div');for(const n of [7,15,30,60,90,180])sel.add(new Option(n+' kỳ',n));sel.value='30';
+ function paint(){
+  const raw=(window.royalSevenHistory?.()||[]).filter(x=>x.date<=r[0]&&/^\d{5}$/.test(x.db||'')&&x.base?.length===5&&x.seven?.length===7).slice(-Number(sel.value)),w5=raw.filter(x=>x.base.includes(x.db[1])).length,w7=raw.filter(x=>x.seven.includes(x.db[1])).length;
+  const label=(w)=>w+'/'+raw.length+' · '+(raw.length?(100*w/raw.length).toFixed(1)+'%':'—');
+  const cards=make('div');cards.className='royal-history-cards';for(const [t,w] of [['5N gốc',w5],['7N · bỏ VT3 + 3BS',w7]]){const a=make('div');a.append(make('small',t),make('strong',label(w)));cards.append(a)}
+  body.replaceChildren(cards,make('small','Hồi cứu theo dữ liệu trước mỗi kỳ · chỉ chấm hàng nghìn. Thiếu '+Math.max(0,+sel.value-raw.length)+' kỳ.'));
+  const table=make('table');table.className='hist35 seven-history-table';const h=make('tr');for(const t of ['Ngày','Nghìn ĐB','5N','7N'])h.append(make('th',t));table.append(h);
+  for(const x of raw.slice().reverse()){
+   const tr=make('tr');tr.append(make('td',x.date.slice(8)+'/'+x.date.slice(5,7)),make('td',x.db[1]));
+   for(const a of [x.base,x.seven]){const hit=a.includes(x.db[1]),td=make('td');td.append(make('div',a.join(' ')),make('small',hit?'WIN':'MISS'));td.className=hit?'win':'miss';tr.append(td)}table.append(tr)
+  }body.append(table)
+ }
+ sel.onchange=paint;dlg.append(header,sel,body);document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove());paint();dlg.showModal();
+}
 function refreshCEDigits(){
  const sel=el('capPA'),old=sel?.value;
  render();
@@ -71,12 +98,12 @@ function fourControl(r){
  const raw=ceFormulaHeads(r),d=selectedCEDigits(r,raw),target=next(r[0]);
  function addRow(key,title,selected,defaults){
   const heading=make('div');heading.className='digit-row-title';
-  const reset=button('Về gốc',()=>{resetCEDigits(r,key);refreshCEDigits()});reset.type='button';
+  const reset=button(key==='thou'&&d.thouMode==='7'?'Về 7N':'Về gốc',()=>{resetCEDigits(r,key);refreshCEDigits()});reset.type='button';
   const same=selected.length===defaults.length&&selected.every(n=>defaults.includes(n));reset.disabled=same;
   const name=make('strong',title),count=make('span',selected.length+'/10');count.className='digit-row-count';count.setAttribute('aria-label','Đã chọn '+selected.length+' trên 10 số');
   heading.append(name,count,reset);
   const original=make('div');original.className='digit-original-row';
-  const originalLabel=make('span','Gốc · '+defaults.length+' số:');originalLabel.className='digit-original-label';
+  const originalLabel=make('span',(key==='thou'&&d.thouMode==='7'?'7N · ':'Gốc · ')+defaults.length+' số:');originalLabel.className='digit-original-label';
   const originalDigits=make('strong',defaults.join(' ')||'—');originalDigits.className='digit-original-values';
   original.append(originalLabel,originalDigits);
   const grid=make('div');grid.className='digit-row-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label',title);
@@ -90,6 +117,10 @@ function fourControl(r){
   out.append(heading,original,grid);
  }
  addRow('hund','Hàng trăm · 3D/4D',d.hund,d.hundDefault);
+ const choose=make('div');choose.className='royal-seven-choice';
+ for(const [mode,label] of [['5','5N gốc'],['7','7N mới']]){let b=button(label,()=>selectThouMode(r,mode));b.type='button';b.classList.toggle('active',d.thouMode===mode);b.setAttribute('aria-pressed',String(d.thouMode===mode));b.disabled=mode==='7'&&!d.seven;choose.append(b)}
+ choose.append(button('Lịch sử 5N/7N',()=>openSevenHistory(r)));out.append(choose);
+ if(d.thouMode==='7')out.append(make('small',d.seven?'5N: '+d.five.join(' ')+' · Bỏ VT3: '+d.five[2]+' · BS: '+d.sevenExtra.join(' '):'Chờ nguồn 7N; chưa ghép 4D.'));
  addRow('thou','Hàng nghìn · 4D',d.thou,d.thouDefault);
  let base=window.royalExportBase?.length||0;
  out.append(make('small',target+' · '+base+' × '+d.hund.length+' = '+(base*d.hund.length)+' số 3D · × '+d.thou.length+' = '+(base*d.hund.length*d.thou.length)+' số 4D'));
@@ -337,6 +368,8 @@ return ()=>{
 }
 })()
 let records=[],day28={date:'2026-12-28'},signature='',refreshTimer
+window.royalSevenRecord=date=>date===day28.date?(day28.seven?day28:null):records.find(x=>x.date===date)||null;
+window.royalSevenHistory=()=>records.slice();
 const headRefreshers=[]
 function refresh56(){
  try{
@@ -346,7 +379,7 @@ function refresh56(){
  day28=all[0];records=all.slice(1).reverse();signature=sig
  headDay.replaceChildren(...all.map(r=>new Option(r.date.slice(8)+'/'+r.date.slice(5,7)+'/'+r.date.slice(0,4),r.date)))
  headDay.value=!follow&&all.some(r=>r.date===prev)?prev:day28.date
- headRefresh()
+ headRefresh();window.dispatchEvent(new Event('royal-seven-ready'))
  }catch(e){headNotice.textContent='Không tính được 56S · '+e.message;console.error(e)}
 }
 function later56(){clearTimeout(refreshTimer);refreshTimer=setTimeout(refresh56,180)}
