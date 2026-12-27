@@ -53,6 +53,12 @@ function hop4Score(a,z){const v=uniq(a),h=v.map(n=>z.filter(x=>x===n).length),w=
 function hop4History(raw,saved,period,month,lockedOnly){return raw.filter(r=>r.z?.length===27&&r.z.every(n=>/^\d{2}$/.test(n))&&(period!=='month'||r.date.startsWith(month))).slice(period==='month'?0:-Number(period)).flatMap(r=>{const locked=hop4Snap(r.date,saved[r.date]),p=locked?saved[r.date]:r.hop4;if((lockedOnly&&!locked)||!p?.a?.length)return [];return [{date:r.date,source:p.source,locked,...hop4Score(p.a,r.z)}]})}
 // BTL = DB positions 3+5 (fixed); STL unchanged, first two distinct H4 positions.
 function hop4Loto(r,saved,count){const snap=saved[r.date],valid=hop4Snap(r.date,snap),locked=count===1?!!(valid&&/^\d{2}$/.test(snap.btl||'')&&snap.a.includes(snap.btl)):valid,p=locked?snap:r.hop4;if(!p?.a?.length)return null;const a=count===1?uniq([p.btl]):uniq(p.a).slice(0,count);if((count===4?!a.length:a.length!==count)||!p.a.includes(a[0]))return null;const c=hop4Score(a,r.z||[]);return {date:r.date,source:p.source,locked,...c,total:c.h.reduce((n,h)=>n+h,0)}}
+// Royal Live table uses the same date-specific source as the score cards.
+window.royalLiveLotoPicks=d=>{
+ const r=row(data.find(x=>x.date===d));if(!r)return null;
+ const saved=hop4Store();
+ return uniq([1,2,4].flatMap(n=>hop4Loto(r,saved,n)?.a||[]));
+};
 function hop4LotoHistory(raw,saved,count,period,month,lockedOnly=false){return raw.filter(r=>r.z?.length===27&&r.z.every(n=>/^\d{2}$/.test(n))&&(period!=='month'||r.date.startsWith(month))).slice(period==='month'?0:-Number(period)).flatMap(r=>{const q=hop4Loto(r,saved,count);return q&&(!lockedOnly||q.locked)?[q]:[]})}
 function hop4LotoDialog(count){const {body}=dialog((count===1?'BTL':count===2?'STL':'TỨ THỦ LÔ')+' · LỊCH SỬ'),bar=E('div'),range=E('select'),mode=E('select'),out=E('div');bar.className='u2472-h4-controls';for(const n of ['month',7,15,30,35,60,90]){const o=E('option',n==='month'?'Tháng này':n+' kỳ');o.value=String(n);range.append(o)}for(const [v,label] of [['raw','Tính lại / bản lưu'],['locked','Chỉ bản thử đã lưu']]){const o=E('option',label);o.value=v;mode.append(o)}range.value='month';mode.value='raw';range.setAttribute('aria-label','Khoảng lịch sử');mode.setAttribute('aria-label','Nguồn lịch sử');bar.append(range,mode);body.append(E('small',count===1?'ĐB vị trí 3–5 thuận, cố định. Chọn theo độ đều tháng 12; chưa có kiểm định độc lập. Bản lưu cũ không có BTL riêng vẫn được giữ nguyên.':count===2?'Hai số đầu khác nhau của dàn tứ thủ. Nếu trùng, lấy vị trí khác tiếp theo.':'Dàn tứ thủ gồm tối đa 4 số riêng biệt; nếu trùng thì không thêm số ngoài công thức. WIN khi về ít nhất 1 số, không đồng nghĩa trúng xiên.'),bar,out);
  const paint=()=>{const rr=hop4LotoHistory(data,hop4Store(),count,range.value,day().slice(0,7),mode.value==='locked');out.replaceChildren();if(!rr.length){out.append(E('small','Chưa có bản thử đủ dữ liệu.'));return}const win=rr.filter(r=>r.w.length).length,nhay=rr.reduce((s,r)=>s+r.total,0),head=E('div');head.className='u2472-h4-summary';for(const [k,v] of [['Ngày trúng',win+'/'+rr.length],['Tỷ lệ',(100*win/rr.length).toFixed(1)+'%'],['Nháy',String(nhay)]]){const t=E('div');t.append(E('small',k),E('strong',v));head.append(t)}out.append(head,E('small','Hồi cứu không chứng minh lợi thế tương lai. ★ bản thử có giờ lưu.'));for(const r of rr.slice().reverse()){const line=E('div');line.className='u2472-h4-day';line.append(E('strong',r.date.slice(8)+'/'+r.date.slice(5,7)+(r.locked?' ★':'')),chips(r.a,r.h,true,true),E('small',r.w.length?'Trúng '+r.w.join(' ')+' · '+r.total+' nháy':'Trượt'));out.append(line)}};range.onchange=mode.onchange=paint;paint()}
@@ -251,15 +257,47 @@ function renderTop(){
  // V7 and V7-derived HỢP 6 are kept in the comparison dialog, not on the main view.
  for(let [label,nums] of [['LÊ8',r.le],['VIP5',r.vip]])if(nums?.length){let line=E('div'),list=E('span',nums.join(' '));line.append(E('small',label),list,btn('Copy',()=>copy(nums.join(' '))));references.append(line)}
 }
+function headLiveCard(date,liveDB){
+ const hd=E('div');hd.className='u2472-h4 royal-head-live100';const out=window.royalHeadLiveScore?.(date,liveDB);
+ const done=out?.tiers.filter(t=>t.win!==null)||[],wins=done.filter(t=>t.win).length;
+ const title=E('div');title.className='royal-head-live-title';
+ title.append(E('strong','ĐỀ ĐẦU · '+(out?.actual??'—')),E('small',done.length?wins+'/'+done.length+' WIN':out?.available?'Chờ ĐB':'Chờ dàn'));hd.append(title);
+ const grid=E('div');grid.className='royal-head-live-tiers';
+ for(const n of [56,32,20,10,5,1]){
+   const t=out?.tiers.find(x=>x.size===n),cell=E('div'),state=!t?.nums.length?'—':t.win===null?'Chờ KQ':t.win?'WIN':'MISS';
+   cell.className='royal-head-live-tier '+(t?.win===true?'head-win':t?.win===false?'head-miss':'head-wait');
+   cell.append(E('strong',n+'S'),E('small',state));grid.append(cell);
+ }
+ hd.append(grid);
+ if(out?.available){const note=E('small',out.locked?'Đã khóa cục bộ':out.actual!==null?'Hồi cứu · chưa khóa':'Chưa khóa');note.className='royal-head-live-note';hd.append(note)}
+ return hd;
+}
+window.royalRefreshHomePicks=()=>{
+ const host=document.getElementById('royal-picks98');if(!host)return;
+ if(!panel.isConnected)queueMicrotask(mount);
+ const r=row(data.find(x=>x.date===host.dataset.date)),saved=hop4Store();
+ const counts=[1,2,4],groups=counts.map(n=>r?hop4Loto(r,saved,n)?.a||[]:[]);
+ const key=JSON.stringify(groups);if(host.dataset.key===key)return;
+ host.dataset.key=key;host.replaceChildren();
+ counts.forEach((n,i)=>{
+  const b=btn('',()=>hop4LotoDialog(n)),name=['BTL','STL','Tứ thủ lô'][i];
+  b.type='button';b.append(E('span',name));const line=E('div');
+  if(groups[i].length===n)groups[i].forEach(v=>line.append(E('b',v)));
+  else line.append(E('small','Chờ số'));
+  b.append(line);b.title='Xem lịch sử '+name;host.append(b)
+ })
+};
+
 function renderLive(){
+window.royalRefreshHomePicks?.();
  let r=row(data.find(r=>r.date===day()));grid.replaceChildren();detail.replaceChildren();hopLive.replaceChildren();
- if(!r){status.textContent='Chưa có dàn hôm nay · '+loadStatus;liveSource.textContent='';footer.textContent='';return}
+ if(!r){status.textContent='Chưa có dàn hôm nay · '+loadStatus;liveSource.textContent='';footer.textContent='';hopLive.append(headLiveCard(day(),liveMeta[day()]?.slots?.[0]?.[0]));return}
  status.textContent=r.date+' · '+(r.z?.length||0)+'/27 · '+(hop4Snap(r.date,hop4Store()[r.date])?'Đã lưu bản thử':'Chưa lưu bản thử');
  const meta=liveMeta[r.date];liveSource.textContent=r.z?.length===27&&(data.find(x=>x.date===r.date)?.z?.length===27)?'Nguồn: '+(window.royalResultEvidence?.(typeof rows!=='undefined'?rows.find(x=>x[0]===r.date):null)||'MASTER · 27 giải'):meta?'Nguồn: '+meta.source+' · '+new Date(meta.at).toLocaleTimeString('vi-VN',{timeZone:'Asia/Tokyo',hour12:false})+' JP · '+(r.z?.length===27?'Đủ 27 giải (chờ MASTER)':'Tạm tính'):'Chưa có kết quả LIVE';
  const hitNums=new Set();let hits=0;for(const count of [1,2,4]){const q=hop4Loto(r,hop4Store(),count);if(q?.w.length){hits++;q.w.forEach(n=>hitNums.add(n))}grid.append(hop4LotoCard(r,count,true))}
  const ready=data.find(x=>x.date===r.date)?.z?.length===27,has=!!r.z?.length;
  footer.textContent=has?(ready?'':'LIVE tạm · ')+hits+'/3 mục trúng · '+(r.z||[]).filter(n=>hitNums.has(n)).length+' nháy riêng':'Chưa có kết quả · Chờ đối chiếu';
- const saved=hop4Store()[r.date],p=hop4Snap(r.date,saved)?saved:r.hop4;if(p?.a?.length){const c=hop4Score(p.a,r.z||[]),box=E('div'),stats=[2,3,4].map(k=>'X'+k+': '+(has?combo(c.w,k).length:'—')+'/'+combo(p.a,k).length).join(' · ');box.className='u2472-h4';box.append(E('strong','Kiểm định tổ hợp'),E('small',(ready?'Đã đối chiếu':has?'LIVE tạm':'Chờ kết quả')+' · '+stats),btn('Kiểm định X2–X4',hop4Dialog));hopLive.append(box)}
+ hopLive.append(headLiveCard(r.date,meta?.slots?.[0]?.[0]));const saved=hop4Store()[r.date],p=hop4Snap(r.date,saved)?saved:r.hop4;if(p?.a?.length){const c=hop4Score(p.a,r.z||[]),box=E('div'),stats=[2,3,4].map(k=>'X'+k+': '+(has?combo(c.w,k).length:'—')+'/'+combo(p.a,k).length).join(' · ');box.className='u2472-h4';box.append(E('strong','Kiểm định tổ hợp'),E('small',(ready?'Đã đối chiếu':has?'LIVE tạm':'Chờ kết quả')+' · '+stats),btn('Kiểm định X2–X4',hop4Dialog));hopLive.append(box)}
 }
 function paint(){renderTop();renderLive();hopRefresh?.();audit.paint();paintSouthCard()}
 function mount(){const slot=document.querySelector('.capital .h4-ledger-slot');if(slot&&!slot.contains(h4CapitalEntry))slot.append(h4CapitalEntry);let home=document.querySelector('.royalhome');if(home&&!home.contains(panel))home.append(panel);let target=document.querySelector('#panel-loto');if(target){if(target.firstElementChild!==top)target.prepend(top);if(top.nextElementSibling!==southEntry)top.after(southEntry);let audit=target.querySelector('.royal-lo-audit');if(audit)audit.remove()}}
@@ -357,6 +395,35 @@ function compare(){
  for(let [label,i,ids] of [['VIP5',42,[36,37,38]],['LÊ8',43,[39,40,41]]]){let box=E('div');box.className='u2411-expanded-ref';box.append(E('h4',label),chips(numbers(r,i)),btn('Ghép xiên',()=>{d.close();builder(label)}),btn('Lịch sử',()=>openHistory(i)));for(let j of ids)box.append(btn('X'+kinds[j]+' · LS',()=>openHistory(j)));refs.append(box)}body.append(refs);
  let legacy=E('details');legacy.append(E('summary','Đối chứng V8 / V9'));r.compare?.forEach((a,i)=>{if(a)legacy.append(E('h4','V'+(i+8)),chips(a),btn('Copy',()=>copy(a.join(' '))))});body.append(legacy);
 }
+function topLotoSnapshot(){
+ const r=chooseTop();if(!r)return null;
+ const saved=hop4Store(),groups=[1,2,4].map(n=>hop4Loto(r,saved,n));
+ if(groups.some(g=>!g?.a?.length))return null;
+ return {date:r.date,groups,locked:hop4Snap(r.date,saved),done:r.z?.length===27};
+}
+function topLotoText(s=topLotoSnapshot()){
+ if(!s)return '';return ['MANH JP MB · ROYAL PRO', 'TOP LÔ · MIỀN BẮC',s.date.split('-').reverse().join('/'),...s.groups.map((g,i)=>['BTL','STL','TỨ THỦ LÔ'][i]+': '+g.a.join(' '))].join('\n');
+}
+function exportTopLoto(){
+ const s=topLotoSnapshot();if(!s)return alert('Chưa có đủ nguồn TOP LÔ.');
+ const c=E('canvas');c.width=900;c.height=680;const x=c.getContext('2d');if(!x)return alert('Thiết bị chưa hỗ trợ xuất ảnh.');
+ function draw(){
+  x.fillStyle='#10382e';x.fillRect(0,0,c.width,c.height);
+  x.strokeStyle='#aa9361';x.lineWidth=2;const rect=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r);x.stroke()};
+  rect(18,18,864,644,24);
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#e9cb88';x.font='bold 29px system-ui';x.fillText('MANH JP MB · ROYAL PRO',450,66);
+  x.font='bold 38px system-ui';x.fillText('TOP LÔ · MIỀN BẮC',450,120);
+  x.fillStyle='#c9d6c9';x.font='24px system-ui';x.fillText(s.date.split('-').reverse().join('/')+' · '+(s.locked?'Đã lưu bản thử':'Thử nghiệm'),450,166);
+  const positions=[[40,208,402,178],[458,208,402,178],[40,402,820,210]];
+  s.groups.forEach((g,i)=>{
+   const [a,b,w,h]=positions[i];rect(a,b,w,h,18);
+   x.fillStyle='#e9cb88';x.font='bold 25px system-ui';x.fillText(['BẠCH THỦ LÔ','SONG THỦ LÔ','TỨ THỦ LÔ'][i],a+w/2,b+38);
+   const step=i===2?132:120,start=a+w/2-(g.a.length-1)*step/2;
+   g.a.forEach((n,j)=>{x.fillStyle=g.h[j]>0?'#96e1b4':s.done?'#e6aaaa':'#e9cb88';x.font='bold 54px system-ui';x.fillText(n+(g.h[j]>0?'×'+g.h[j]:''),start+j*step,b+(i===2?120:116),step-10)});
+  });
+ }draw();previewImage(c,'ROYAL_TOP_LO_'+s.date+'.png');
+}
+actions.append(btn('COPY',()=>{const t=topLotoText();if(t)copy(t);else alert('Chưa có đủ nguồn TOP LÔ.')}),btn('Xuất ảnh',exportTopLoto));
 actions.classList.add('u2472-h4-actions');const saveTTL=btn('Lưu bản thử',()=>hop4Save(data.at(-1)));saveTTL.hidden=true;actions.append(btn('Kiểm định X2–X4',hop4Dialog),btn('Đối chứng cũ',compare),saveTTL);
 const southEntry=btn('',()=>window.royalOpenSTL?.(southEntry,1));southEntry.className='royal-xsmn-shortcut royal-south-card';southEntry.setAttribute('aria-label','STL miền Nam · lịch sử');const southTitle=E('strong','XSMN · SONG THỦ LÔ'),southNumbers=E('div'),southMeta=E('small');southNumbers.className='royal-stl-inline-numbers';southEntry.append(southTitle,southNumbers,southMeta);
 function paintSouthCard(){const q=window.royalGetSouthSTLCard?.();if(!q){southMeta.textContent='Chờ dữ liệu miền Nam';return}const sig=[q.date,q.station,q.pair.join(' '),q.waiting].join('|');if(southEntry.dataset.sig===sig)return;southEntry.dataset.sig=sig;southNumbers.replaceChildren(...q.pair.map(n=>E('span',n)));southMeta.textContent=q.date.split('-').reverse().join('/')+' · '+q.station+' · '+(q.waiting?'Chờ cập nhật KQ':'Lịch sử ›');}
@@ -368,6 +435,7 @@ function update(){
  worker.onmessage=e=>{if(e.data.error){loadStatus=e.data.error;paint();return}const pairs=stlDG2Rows(input),h4=hop4Rows(input);data=e.data.data.map(r=>({...r,stlDG2:pairs.get(r.date)||[],hop4:h4.get(r.date)||null}));loadStatus='Đã đồng bộ MASTER';paint();window.dispatchEvent(new Event('royal-hopwide-ready'))};worker.onerror=()=>{loadStatus='Lỗi tính toán';paint()};worker.postMessage(input);
 }
 const old=window.royalLiveUpdate;
+window.royalHeadObservedDB=d=>liveMeta[d]?.slots?.[0]?.[0]||null;window.addEventListener('royal-head-change',()=>renderLive());
 window.royalSTLLiveSnapshot=d=>{let m=liveMeta[d];return m?{date:d,tails:(partial[d]||[]).slice(),source:m.source,at:m.at}:null};
 window.royalLiveUpdate=(d,a,s)=>{old?.(d,a,s);const lens=[5,5,5,5,4,4,3,2],counts=[1,1,2,6,4,6,3,4];if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!Array.isArray(a)||a.length!==8||!a.every((g,i)=>Array.isArray(g)&&g.length===counts[i]))return;const source=String(s||'LIVE'),prev=liveMeta[d],slots=a.map((g,i)=>g.map((n,j)=>typeof n==='string'&&new RegExp('^\\d{'+lens[i]+'}$').test(n)?n:prev?.source===source?prev.slots[i][j]:null)),z=slots.flat().filter(Boolean).map(n=>n.slice(-2));if(!z.length||z.length<(partial[d]?.length||0))return;if(prev&&prev.source===source&&JSON.stringify(prev.slots)===JSON.stringify(slots))return;partial[d]=z;liveMeta[d]={source,at:Date.now(),slots};for(let key of Object.keys(partial))if(key<day()&&Object.keys(partial).length>4){delete partial[key];delete liveMeta[key]}paint();window.dispatchEvent(new Event('royal-stl-live'))};
 fetch('./xsmb.csv').then(r=>{if(!r.ok)throw Error();return r.text()}).then(t=>{archive=t.trim().split(/\r?\n/).slice(1).map(s=>s.split(','));update()}).catch(()=>{loadStatus='Chưa tải được lịch sử MASTER';paint();update()});

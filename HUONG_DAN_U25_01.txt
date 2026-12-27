@@ -1,0 +1,5 @@
+ROYAL U25.01
+Chép 8 tệp ứng dụng trong ZIP vào thư mục royal, ghi đè tệp cùng tên, giữ nguyên xsmb.csv và dữ liệu ứng dụng.
+Bao gồm các bản vá U24.98–U25.00.
+PA1–PA5 và 2D-A: V2 PRO thu gọn mặc định. Bấm tiêu đề để chỉnh, không đổi công thức hay trạng thái lọc.
+Đề đầu: bấm nút số lượng có biểu tượng sao chép để lấy nhanh dàn đúng ngày; chọn các dàn rồi COPY hoặc Xuất ảnh.
