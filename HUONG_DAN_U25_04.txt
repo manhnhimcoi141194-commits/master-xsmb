@@ -1,0 +1,5 @@
+ROYAL U25.04
+Chép 8 tệp ứng dụng của ZIP vào thư mục royal, ghi đè tệp cùng tên; giữ nguyên xsmb.csv và dữ liệu ứng dụng.
+Bao gồm U24.98–U25.03. Dàn số > 3D–4D (Liên thông 6T/5N) có nút 6T gốc / 5T mới và Lịch sử 5T/6T.
+5T mới: 4 chạm gốc theo thành tích vị trí xếp tăng dần trong 7 kỳ trước, thêm bóng G5.4.3, nếu trùng bổ sung chạm gốc tiếp theo. Nếu không đủ 5 chạm thì chờ nguồn.
+Lựa chọn theo ngày, 6T mặc định; độc lập 5N/7N và nguồn 2D. Bản khóa giữ nguyên. Lịch sử hồi cứu 7/15/30/60/90/180 kỳ, chỉ chấm hàng trăm.

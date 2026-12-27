@@ -46,13 +46,24 @@ let ceDigits={};try{const v=JSON.parse(localStorage.getItem(ceDigitsKey)||'{}');
 const allDigits=Array.from({length:10},(_,i)=>String(i));
 const cleanDigits=a=>uniq(Array.isArray(a)?a.filter(n=>typeof n==='string'&&/^\d$/.test(n)):[]);
 function ceFormulaHeads(r){return window.royalCEFormulaDate===r[0]&&window.royalCEFormulaHeads?window.royalCEFormulaHeads:royalCEHeadMap(r)}
+// 5T trial: four strongest sorted base positions over the previous seven completed draws.
+function royalHundredTrial(r,history=royalAdaptiveRows()){
+ const date=next(r[0]),base=cleanDigits(royalHund6(r)),past=[];
+ let end=history.findIndex(x=>x[0]===r[0]);if(end<0)return null;
+ for(let i=end;i>0&&past.length<7;i--){const p=history[i-1],q=history[i];if(next(p[0])!==q[0]||!/^\d{5}$/.test(q[1]||''))continue;past.push({base:cleanDigits(royalHund6(p)),actual:q[1][2]})}
+ if(past.length!==7||!/^\d{4}$/.test(r[18]||''))return null;
+ const rank=base.map((d,i)=>({d,i,hits:past.filter(p=>p.base[i]===p.actual).length})).sort((a,b)=>b.hits-a.hits||a.i-b.i);
+ const supplement=String((Number(r[18][2])+5)%10),four=rank.slice(0,4).map(v=>v.d),five=cleanDigits([...new Set([...four,supplement,...rank.map(v=>v.d)])].slice(0,5));
+ return five.length===5?{date,source:r[0],base,four,supplement,five}:null;
+}
+window.royalHundredTrial=royalHundredTrial;
 function selectedCEDigits(r,raw){
- const date=next(r[0]),saved=ceDigits[date]||{},hundDefault=cleanDigits(raw[royal3New]),five=cleanDigits((raw[royal4New]||[]).map(n=>n[0])),candidate=window.royalSevenRecord?.(date);
+ const date=next(r[0]),saved=ceDigits[date]||{},hundSix=cleanDigits(raw[royal3New]),trial=royalHundredTrial(r),hundFive=trial&&trial.base.join('')===hundSix.join('')?trial.five:null,hundMode=saved.hundMode==='5'?'5':'6',hundDefault=hundMode==='5'?(hundFive||[]):hundSix,five=cleanDigits((raw[royal4New]||[]).map(n=>n[0])),candidate=window.royalSevenRecord?.(date);
  const fresh=candidate?.source===r[0]&&cleanDigits(candidate.base).join('')===five.join('')&&cleanDigits(candidate.seven).length===7?candidate:null;
  const safeSaved=saved.sevenSource===r.join('|')&&cleanDigits(saved.sevenDefault).length===7?cleanDigits(saved.sevenDefault):null;
  const seven=fresh?cleanDigits(fresh.seven):safeSaved,thouMode=saved.thouMode==='7'?'7':'5',thouDefault=thouMode==='7'?(seven||[]):five;
  const oldDrop=window.royalFourDropped(r,royal4New);
- return {hund:Array.isArray(saved.hund)?cleanDigits(saved.hund):hundDefault,thou:thouMode==='7'&&!seven?[]:Array.isArray(saved.thou)?cleanDigits(saved.thou):thouDefault.filter(n=>!oldDrop.includes(n)),hundDefault,thouDefault,five,seven,thouMode,sevenExtra:fresh?.extra||seven?.filter(n=>!five.includes(n))||[]};
+ return {hund:hundMode==='5'&&!hundFive?[]:Array.isArray(saved.hund)?cleanDigits(saved.hund):hundDefault,hundMode,hundSix,hundFive,hundSupplement:trial?.supplement,hundFour:trial?.four||[],thou:thouMode==='7'&&!seven?[]:Array.isArray(saved.thou)?cleanDigits(saved.thou):thouDefault.filter(n=>!oldDrop.includes(n)),hundDefault,thouDefault,five,seven,thouMode,sevenExtra:fresh?.extra||seven?.filter(n=>!five.includes(n))||[]};
 }
 window.royalCESelectHeads=(r,raw)=>{const d=selectedCEDigits(r,raw);return {...raw,[royal3New]:d.hund,[royal4New]:cross(d.thou,d.hund)}};
 function saveCEDigits(r,key,values){
@@ -63,6 +74,26 @@ function saveCEDigits(r,key,values){
  try{localStorage.setItem(ceDigitsKey,JSON.stringify(ceDigits))}catch{}
 }
 function resetCEDigits(r,key){const day=next(r[0]),saved={...(ceDigits[day]||{})};delete saved[key];if(Object.keys(saved).length)ceDigits[day]=saved;else delete ceDigits[day];if(key==='thou')saveFourSelection(r,royal4New,[]);try{localStorage.setItem(ceDigitsKey,JSON.stringify(ceDigits))}catch{}}
+function selectHundMode(r,mode){
+ const date=next(r[0]),v=selectedCEDigits(r,ceFormulaHeads(r));if(mode==='5'&&!v.hundFive)return;
+ const saved={...(ceDigits[date]||{}),hundMode:mode};delete saved.hund;ceDigits[date]=saved;
+ try{localStorage.setItem(ceDigitsKey,JSON.stringify(ceDigits))}catch{}refreshCEDigits()
+}
+function openHundredHistory(r){
+ const dlg=make('dialog');dlg.className='v59dialog';const header=make('div');header.className='four-history-header';header.append(make('h3','Lịch sử hàng trăm · 5T / 6T'),button('Đóng',()=>dlg.close()));
+ const sel=make('select'),body=make('div');for(const n of [7,15,30,60,90,180])sel.add(new Option(n+' kỳ',n));sel.value='30';
+ function paint(){
+  const history=royalAdaptiveRows(),all=[];let end=history.findIndex(x=>x[0]===r[0]);if(end<0)end=history.length-1;
+  for(let i=end;i>0&&all.length<Number(sel.value);i--){const p=history[i-1],q=history[i];if(q[0]>r[0]||next(p[0])!==q[0])continue;const t=royalHundredTrial(p,history);if(!t||!/^\d{5}$/.test(q[1]))continue;all.push({...t,actual:q[1][2]})}
+  const w5=all.filter(x=>x.five.includes(x.actual)).length,w6=all.filter(x=>x.base.includes(x.actual)).length;
+  const label=w=>w+'/'+all.length+' · '+(all.length?(100*w/all.length).toFixed(1)+'%':'—'),cards=make('div');cards.className='royal-history-cards';
+  for(const [t,w] of [['6T gốc',w6],['5T · bóng G5.4.3',w5]]){const a=make('div');a.append(make('small',t),make('strong',label(w)));cards.append(a)}
+  body.replaceChildren(cards,make('small','Hồi cứu sau chọn vị trí · chỉ chấm hàng trăm ĐB. 6T gốc đôi khi có dưới 6 chạm. Thiếu '+Math.max(0,+sel.value-all.length)+' kỳ.'));
+  const table=make('table');table.className='hist35 seven-history-table';const h=make('tr');for(const t of ['Ngày','Trăm ĐB','6T gốc','5T mới'])h.append(make('th',t));table.append(h);
+  for(const x of all){const tr=make('tr');tr.append(make('td',x.date.slice(8)+'/'+x.date.slice(5,7)),make('td',x.actual));for(const a of [x.base,x.five]){const hit=a.includes(x.actual),td=make('td');td.append(make('div',a.join(' ')),make('small',hit?'WIN':'MISS'));td.className=hit?'win':'miss';tr.append(td)}table.append(tr)}body.append(table)
+ }
+ sel.onchange=paint;dlg.append(header,sel,body);document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove());paint();dlg.showModal()
+}
 function selectThouMode(r,mode){
  const date=next(r[0]),v=selectedCEDigits(r,ceFormulaHeads(r));if(mode==='7'&&!v.seven)return;
  const saved={...(ceDigits[date]||{}),thouMode:mode};delete saved.thou;
@@ -98,12 +129,12 @@ function fourControl(r){
  const raw=ceFormulaHeads(r),d=selectedCEDigits(r,raw),target=next(r[0]);
  function addRow(key,title,selected,defaults){
   const heading=make('div');heading.className='digit-row-title';
-  const reset=button(key==='thou'&&d.thouMode==='7'?'Về 7N':'Về gốc',()=>{resetCEDigits(r,key);refreshCEDigits()});reset.type='button';
+  const reset=button(key==='thou'&&d.thouMode==='7'?'Về 7N':key==='hund'&&d.hundMode==='5'?'Về 5T':'Về gốc',()=>{resetCEDigits(r,key);refreshCEDigits()});reset.type='button';
   const same=selected.length===defaults.length&&selected.every(n=>defaults.includes(n));reset.disabled=same;
   const name=make('strong',title),count=make('span',selected.length+'/10');count.className='digit-row-count';count.setAttribute('aria-label','Đã chọn '+selected.length+' trên 10 số');
   heading.append(name,count,reset);
   const original=make('div');original.className='digit-original-row';
-  const originalLabel=make('span',(key==='thou'&&d.thouMode==='7'?'7N · ':'Gốc · ')+defaults.length+' số:');originalLabel.className='digit-original-label';
+  const originalLabel=make('span',(key==='thou'&&d.thouMode==='7'?'7N · ':key==='hund'&&d.hundMode==='5'?'5T · ':'Gốc · ')+defaults.length+' số:');originalLabel.className='digit-original-label';
   const originalDigits=make('strong',defaults.join(' ')||'—');originalDigits.className='digit-original-values';
   original.append(originalLabel,originalDigits);
   const grid=make('div');grid.className='digit-row-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label',title);
@@ -116,6 +147,10 @@ function fourControl(r){
   }
   out.append(heading,original,grid);
  }
+ const chooseHund=make('div');chooseHund.className='royal-seven-choice royal-hundred-choice';
+ for(const [mode,label] of [['6','6T gốc'],['5','5T mới']]){let b=button(label,()=>selectHundMode(r,mode));b.type='button';b.classList.toggle('active',d.hundMode===mode);b.setAttribute('aria-pressed',String(d.hundMode===mode));b.disabled=mode==='5'&&!d.hundFive;chooseHund.append(b)}
+ chooseHund.append(button('Lịch sử 5T/6T',()=>openHundredHistory(r)));out.append(chooseHund);
+ if(d.hundMode==='5')out.append(make('small',d.hundFive?'4T ưu tiên: '+d.hundFour.join(' ')+' · Bóng G5.4.3: '+d.hundSupplement:'Chờ đủ lịch sử 7 kỳ / nguồn 5T.'));
  addRow('hund','Hàng trăm · 3D/4D',d.hund,d.hundDefault);
  const choose=make('div');choose.className='royal-seven-choice';
  for(const [mode,label] of [['5','5N gốc'],['7','7N mới']]){let b=button(label,()=>selectThouMode(r,mode));b.type='button';b.classList.toggle('active',d.thouMode===mode);b.setAttribute('aria-pressed',String(d.thouMode===mode));b.disabled=mode==='7'&&!d.seven;choose.append(b)}
