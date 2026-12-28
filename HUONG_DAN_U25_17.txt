@@ -1,0 +1,6 @@
+ROYAL U25.17 · CHỌN HÀNG NGHÌN TRANG CHỦ
+Ghi đè 9 tệp ứng dụng; giữ xsmb.csv, dữ liệu trình duyệt và bản khóa.
+Trang chủ > Nguồn đối chiếu > Hàng nghìn 4D: 5N gốc, BS3, 7N mới; Theo dàn ngày để về lựa chọn/chỉnh tay của Dàn số. Chọn xong mục tự thu gọn; bấm tiêu đề để mở lại. Tiêu đề hiển thị nguồn 2D và công thức nghìn.
+Đổi hàng nghìn chỉ đối chiếu 4D, giữ nguồn 2D và hàng trăm 3D. Ghi nhớ lựa chọn đối chiếu theo ngày. Không sửa dàn ngày, bản khóa hoặc bản ghi vốn. Thiếu dữ liệu công thức hiển thị CHỜ, không dùng công thức khác.
+Trang chủ ghi rõ HỒI CỨU và hiển thị kết quả bản khóa riêng nếu có. Nguồn Dàn đã lưu đối chiếu đúng các dàn đã lưu, không cho chọn công thức nghìn hồi cứu.
+Kiểm thử trình duyệt 390px: dùng DB 37376 người dùng cung cấp, giả lập dữ liệu còn lại chỉ trong test, không đưa vào dữ liệu app. Kiểm tra chọn 5N/BS3/7N, tự thu gọn, nguồn 2D và 3D không đổi, bản khóa fixture giữ nguyên, không lỗi JS.

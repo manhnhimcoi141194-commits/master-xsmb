@@ -101,7 +101,7 @@ function selectThouMode(r,mode){
  ceDigits[date]=saved;saveFourSelection(r,royal4New,[]);try{localStorage.setItem(ceDigitsKey,JSON.stringify(ceDigits))}catch{}
  refreshCEDigits();
 }
-window.addEventListener('royal-seven-ready',()=>{const r=rows[+el('day').value];if(r&&(['7','bs3'].includes(ceDigits[next(r[0])]?.thouMode)||!ce.hidden))refreshCEDigits()});
+window.addEventListener('royal-seven-ready',()=>{const r=rows[+el('day').value];if(r&&(['7','bs3'].includes(ceDigits[next(r[0])]?.thouMode)||!ce.hidden))refreshCEDigits();window.royalHomeRefresh?.()});
 function openSevenHistory(r){
  const dlg=make('dialog');dlg.className='v59dialog';const header=make('div');header.className='four-history-header';header.append(make('h3','Lịch sử hàng nghìn · 5N / BS3 / 7N'),button('Đóng',()=>dlg.close()));
  const sel=make('select'),body=make('div');for(const n of [7,15,30,60,90,180])sel.add(new Option(n+' kỳ',n));sel.value='30';
@@ -1307,17 +1307,64 @@ let clockTimer;function countdown(parent,r){clearInterval(clockTimer);let box=ma
 function showTab(){let show=[[result,home],[top],[loto],[[pa,a,ce,tracking,topDan,headDan][sub]],[capital],[tools],[settings]][tab];for(let p of panels){let hide=!show.includes(p);if(p.hidden!==hide)p.hidden=hide}subtabs.hidden=tab!==3;subtabs.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===sub));for(let p of show){p.hidden=false;if(p.tagName==='DETAILS'&&p!==result)p.open=true}if(tab===1)el('topGrid').closest('details').open=true;nav.querySelectorAll('button').forEach((b,i)=>b.style.color=i===tab?'#e9cb88':'#999');}
 function layout(){window.royalRefreshSTLCard?.();ce.prepend(inputs);ce.querySelector("summary").textContent="3D–4D";showTab();let r=rows[+el('day').value],prev=rows.find(x=>next(x[0])===r[0]);home.replaceChildren();let rank=prev?topRank(prev).indexOf(r[1].slice(-2))+1:0;home.className='royalhome';let brand=make('div');brand.className='royal-brand';let appIcon=make('img');appIcon.src='./icon-192-v6928.png';appIcon.alt='MB ROYAL PRO';appIcon.width=48;appIcon.height=48;brand.append(appIcon,make('h2','KẾT QUẢ ĐỐI CHIẾU'));home.append(brand);let line=make('div');line.className='dbline';line.append(make('strong',r[1]),make('span',rank?'#'+rank:'—'));home.append(line);line.querySelector('strong').hidden=true;let badge=make('div');badge.className='homebadge '+(rank?(rank<=80?'win':'miss'):'');badge.innerHTML='<svg viewBox="0 0 300 66" aria-hidden="true"><g fill="#d4b36b">'+[0,1].map(i=>'<g transform="'+(i?'translate(300 0) scale(-1 1)':'')+'"><path d="M42 61 Q12 37 28 8" fill="none" stroke="#d4b36b"/>'+Array.from({length:5},(_,j)=>'<ellipse cx="'+(24+j*j*.8)+'" cy="'+(12+j*10)+'" rx="4" ry="8" transform="rotate('+(-35+j*12)+' '+(24+j*j*.8)+' '+(12+j*10)+')"/>').join('')+'</g>').join('')+'<path d="M134 8 L143 15 L150 2 L157 15 L166 8 L162 24 L138 24 Z"/></g><text x="150" y="52" text-anchor="middle" font-size="25" font-weight="bold" fill="currentColor">'+(rank&&rank<=80?'TOP'+Math.ceil(rank/10)*10+' WIN':rank?'MISS':'CHỜ')+'</text></svg>';home.append(badge);let tiles=make('div');tiles.className='home3';const missHome=make('div');missHome.className='royal-home-miss';home.append(tiles,missHome);
 let choices={};try{choices=JSON.parse(localStorage.getItem('royalHomeChoices')||'{}')||{}}catch{};
-let selected=choices[r[0]]||{source:mode4.value===royal4New?'PA1.01':'F5',manual:''};
+let selected={source:mode4.value===royal4New?'PA1.01':'F5',manual:'',...(choices[r[0]]||{})};
 let locked=records.filter(x=>x.target===r[0]&&Date.parse(x.savedAt)<Date.parse(r[0]+'T18:15:00+07:00')).sort((a,b)=>Date.parse(b.savedAt)-Date.parse(a.savedAt))[0];
 try{const saved=JSON.parse(localStorage.getItem('royalCEHistory6913')||'{}')[r[0]];if(saved&&Array.isArray(saved.tails)&&Date.parse(saved.savedAt)<Date.parse(r[0]+'T18:15:00+07:00'))locked=saved}catch{}
 let sourceKeys=royal2DASourceKeys;
 let paKeys=[0,1,3,4,5,6].map(i=>names[i]);
 let panel=make('details');panel.className='home-source';let summary=make('summary');panel.append(summary);let note=make('small');let groups=[['TOP 2D',['TOP10','TOP20','TOP30','TOP40','TOP50','TOP60','TOP70','TOP80','TOP90','TOP100']],['2D-A mới',['F9','F10','F5']],['2D-A cũ',['F0','F1','F2','F3','F4']],['PA1',[...paKeys.map((_,i)=>'PA1.0'+(i+1)),'F6']],['Tùy chỉnh',['Dàn nhập tay','Dàn đã lưu']]];let buttons=[];
 let manual=make('textarea');manual.placeholder='Dán dàn 2D';manual.value=selected.manual||'';
-function refreshHome(){let src=selected.source, key=sourceKeys[+src.slice(1)];if(src.startsWith('PA1.'))key=paKeys[+src.slice(4)-1];let beforeBan=null,base=null,lists={},kind='Thiếu dữ liệu';if(src==='Dàn đã lưu'){lists={2:locked?.tails??locked?.sets?.['2D-A + V2'],3:locked?.sets?.[mode3.value],4:locked?.sets?.[mode4.value]};kind=locked?'Bản khóa':'Chưa có bản khóa'}else{if(src==='Dàn nhập tay'){base=uniq((selected.manual.match(/\b\d{1,2}\b/g)||[]).map(n=>n.padStart(2,'0')));if(!base.length)base=null;kind='Nhập tay'}else if(src.startsWith('TOP')&&prev){base=royalTopFor(prev,+src.slice(3));kind='Đối chiếu dữ liệu kỳ trước'}else if(key){base=prev?sets(prev)[key]:null;kind='Đối chiếu dữ liệu kỳ trước'}if(Array.isArray(base)){beforeBan=base;base=base.filter(ceAllowed);lists[2]=base;if(prev){let heads=royalCEHeadMap(prev);lists[3]=royalCEList(prev,base,mode3.value,heads);lists[4]=royalCEList(prev,base,mode4.value,heads)}}}
-tiles.replaceChildren();missHome.replaceChildren();for(let n of [4,3,2]){let d=make('div'),list=lists[n],hit=Array.isArray(list)?list.includes(r[1].slice(-n)):null;d.className=hit===null?'pending':hit?'win':'miss';d.append(make('small',n+'D'),make('b',r[1].slice(-n)),make('strong',hit===null?'CHỜ':hit?'WIN':'MISS'));tiles.append(d);if(hit===false){let slot=src.startsWith('PA1.')?royalPAHistorySlots[+src.slice(4)-1]:undefined,info=n===2&&slot!==undefined&&prev&&src!=='Dàn đã lưu'?royalPADiagnostic(prev,r,slot,true):n===2&&key?.startsWith('2D-A')&&prev&&src!=='Dàn đã lưu'?royal2DADiagnostic(prev,r,key):royalListDiagnostic(list,r[1].slice(-n));if(src!=='Dàn đã lưu'&&Array.isArray(base)&&!ceAllowed(r[1])&&list&&!hit&&beforeBan?.includes(r[1].slice(-2)))info={actual:r[1].slice(-n),win:false,first:'Số cấm',steps:[{name:'Số cấm',ok:false,detail:'Đuôi '+r[1].slice(-2)+' · '+ceBanLabel()}]};else if(info.win!==false)info=royalListDiagnostic(list,r[1].slice(-n));missHome.append(royalMissDetail(info,n+'D'))}}summary.textContent='Nguồn đối chiếu: '+royalJointSourceLabel(src);note.textContent=kind;manual.hidden=src!=='Dàn nhập tay';for(let [b,v] of buttons){b.classList.toggle('active',v===src);b.textContent=(v===src?'✓ ':'')+royalJointSourceLabel(v);b.setAttribute('aria-pressed',String(v===src))}}
+const homeModeNote=make('small');homeModeNote.className='royal-home-mode-note';tiles.before(homeModeNote);
+const homeLockNote=make('small');homeLockNote.className='royal-home-mode-note';homeLockNote.hidden=true;tiles.after(homeLockNote);
+const thouChoices=make('div');thouChoices.className='home-source-buttons home-thou-choices';
+const thouGroup=make('div');thouGroup.className='home-thou-group';
+const thouButtons=[];
+const thouLabels={'day':'Theo dàn ngày','5':'5N gốc','bs3':'BS3','7':'7N mới'};
+for(const v of ['5','bs3','7','day']){const label=thouLabels[v];
+ const btn=button(label,()=>{selected.homeThou=v;saveChoice();panel.open=false});
+ btn.setAttribute('aria-label','Đối chiếu hàng nghìn '+label);thouButtons.push([btn,v]);thouChoices.append(btn)
+}
+const thouNote=make('small');thouGroup.append(make('small','Hàng nghìn · 4D'),thouChoices,thouNote);panel.append(thouGroup);
+const chosenThou=()=>Object.hasOwn(thouLabels,selected.homeThou)?selected.homeThou:'day';
+function lockedHomeLists(){
+ const m3=locked?.config?.mode3||(Array.isArray(locked?.sets?.[royal3New])?royal3New:royal3Modes[0]);
+ const m4=locked?.config?.mode4||(Array.isArray(locked?.sets?.[royal4New])?royal4New:royal4Modes[0]);
+ return {2:locked?.tails??locked?.sets?.['2D-A + V2'],3:locked?.sets?.[m3],4:locked?.sets?.[m4]}
+}
+function refreshHome(){
+ let src=selected.source,key=sourceKeys[+src.slice(1)];if(src.startsWith('PA1.'))key=paKeys[+src.slice(4)-1];
+ let beforeBan=null,base=null,lists={},kind='Thiếu dữ liệu',formula='',h=[],k=[],pick=chosenThou(),isLock=src==='Dàn đã lưu';
+ const stored=lockedHomeLists();
+ if(isLock){lists=stored;kind=locked?'Bản khóa trước kỳ quay':'Chưa có bản khóa';formula='Bản khóa'}
+ else{
+  if(src==='Dàn nhập tay'){base=uniq((selected.manual.match(/\b\d{1,2}\b/g)||[]).map(n=>n.padStart(2,'0')));if(!base.length)base=null;kind='Nhập tay · Hồi cứu'}
+  else if(src.startsWith('TOP')&&prev){base=royalTopFor(prev,+src.slice(3));kind='Hồi cứu · dữ liệu kỳ trước'}
+  else if(key){base=prev?sets(prev)[key]:null;kind='Hồi cứu · dữ liệu kỳ trước'}
+  if(Array.isArray(base)){
+   beforeBan=base;base=base.filter(ceAllowed);lists[2]=base;
+   if(prev){
+    const raw=royalCEHeadMap(prev),d=selectedCEDigits(prev,raw),adaptive=royalAdaptiveHead(prev),linked=mode3.value===royal3New&&mode4.value===royal4New;
+    h=mode3.value===royal3New?d.hund:cleanDigits(raw[mode3.value]);
+    lists[3]=h.length?uniq(h.flatMap(t=>base.map(n=>t+n))):null;
+    if(pick==='day'&&!linked){lists[4]=royalCEList(prev,base,mode4.value,raw);formula='C+E';k=uniq((lists[4]||[]).map(n=>n[0]))}
+    else{
+     let v=pick==='day'?d.thouMode:pick;
+     formula=thouLabels[v]||'5N gốc';
+     k=pick==='day'?d.thou:pick==='7'?d.seven:pick==='bs3'?d.alt:d.five;
+     if(!adaptive.ready)k=null;
+     lists[4]=h.length&&k?.length?uniq(cross(k,h).flatMap(t=>base.map(n=>t+n))):null;
+    }
+   }
+  }
+ }
+ homeModeNote.textContent=(isLock?kind:'HỒI CỨU · '+(formula||'Chưa đủ dữ liệu')+(h.length?' · '+h.length+'T':''));
+ homeLockNote.hidden=isLock||!locked;
+ if(!homeLockNote.hidden)homeLockNote.textContent='Bản khóa riêng: '+[4,3,2].map(n=>n+'D '+(Array.isArray(stored[n])?(stored[n].includes(r[1].slice(-n))?'WIN':'MISS'):'CHỜ')).join(' · ');
+ thouGroup.hidden=isLock;thouNote.textContent='Trăm: '+(h.join(' ')||'—')+' · Nghìn: '+(k?.join(' ')||'—');
+ for(const [btn,v] of thouButtons){btn.classList.toggle('active',v===pick);btn.setAttribute('aria-pressed',String(v===pick));}
+tiles.replaceChildren();missHome.replaceChildren();for(let n of [4,3,2]){let d=make('div'),list=lists[n],hit=Array.isArray(list)?list.includes(r[1].slice(-n)):null;d.className=hit===null?'pending':hit?'win':'miss';d.append(make('small',n+'D'),make('b',r[1].slice(-n)),make('strong',hit===null?'CHỜ':hit?'WIN':'MISS'));tiles.append(d);if(hit===false){let slot=src.startsWith('PA1.')?royalPAHistorySlots[+src.slice(4)-1]:undefined,info=n===2&&slot!==undefined&&prev&&src!=='Dàn đã lưu'?royalPADiagnostic(prev,r,slot,true):n===2&&key?.startsWith('2D-A')&&prev&&src!=='Dàn đã lưu'?royal2DADiagnostic(prev,r,key):royalListDiagnostic(list,r[1].slice(-n));if(src!=='Dàn đã lưu'&&Array.isArray(base)&&!ceAllowed(r[1])&&list&&!hit&&beforeBan?.includes(r[1].slice(-2)))info={actual:r[1].slice(-n),win:false,first:'Số cấm',steps:[{name:'Số cấm',ok:false,detail:'Đuôi '+r[1].slice(-2)+' · '+ceBanLabel()}]};else if(info.win!==false)info=royalListDiagnostic(list,r[1].slice(-n));missHome.append(royalMissDetail(info,n+'D'))}}summary.textContent='Nguồn đối chiếu: '+royalJointSourceLabel(src)+(isLock?'':formula?' · '+formula:'');note.textContent=kind;manual.hidden=src!=='Dàn nhập tay';for(let [b,v] of buttons){b.classList.toggle('active',v===src);b.textContent=(v===src?'✓ ':'')+royalJointSourceLabel(v);b.setAttribute('aria-pressed',String(v===src))}}
 function saveChoice(){choices[r[0]]=selected;localStorage.setItem('royalHomeChoices',JSON.stringify(choices));refreshHome();historySource=selected.source;history58(r)}
-for(let [label,values] of groups){let host=panel;if(label==='2D-A cũ'){host=make('details');host.append(make('summary','Công thức cũ · đối chứng'));panel.append(host)}else host.append(make('small',label));let group=make('div');group.className='home-source-buttons';for(let v of values){let b=button(royalJointSourceLabel(v),()=>{selected.source=v;saveChoice()});buttons.push([b,v]);group.append(b)}host.append(group)}manual.onchange=()=>{selected.manual=manual.value;saveChoice()};panel.append(manual,note);home.append(panel);refreshHome();let nextline=make('div');nextline.className='nextline';nextline.append(make('strong','KỲ TIẾP THEO'),make('span',next(r[0]).split('-').reverse().join('/')));home.append(nextline);result.after(home);
+for(let [label,values] of groups){let host=panel;if(label==='2D-A cũ'){host=make('details');host.append(make('summary','Công thức cũ · đối chứng'));panel.append(host)}else host.append(make('small',label));let group=make('div');group.className='home-source-buttons';for(let v of values){let b=button(royalJointSourceLabel(v),()=>{selected.source=v;saveChoice()});buttons.push([b,v]);group.append(b)}host.append(group)}manual.onchange=()=>{selected.manual=manual.value;saveChoice()};panel.append(manual,note);home.append(panel);window.royalHomeRefresh=()=>{if(panel.isConnected)refreshHome()};refreshHome();let nextline=make('div');nextline.className='nextline';nextline.append(make('strong','KỲ TIẾP THEO'),make('span',next(r[0]).split('-').reverse().join('/')));home.append(nextline);result.after(home);
 const picks98=make('div');picks98.id='royal-picks98';picks98.dataset.date=next(r[0]);home.append(picks98);window.royalRefreshHomePicks?.();
 customView();capSources();if(!el('capDate').value)el('capDate').value=next(r[0]);ce.querySelectorAll('.prefixbar,.ceadvanced,.r13-counts,.royal-four-control,.ce-quick-actions').forEach(e=>e.remove());let counts=make('div');counts.className='r13-counts';for(let [k,n] of [['2D',window.royalExportBase?.length||0],['3D',report.find(x=>x.name===mode3.value)?.a.length||0],['4D',report.find(x=>x.name===mode4.value)?.a.length||0]]){let b=make('div');b.append(make('small',k),make('strong',String(n)+'s'));counts.append(b)}entry.after(counts);ceRefSlot.replaceChildren();const digits=fourControl(r);counts.before(digits);counts.after(ceQuickActions());ceOptionsTitle.textContent='Bộ lọc 2D · '+window.royalBaseCount+' → '+(window.royalExportBase?.length||0)+' số';filter.querySelector('summary').textContent='Đầu · đít · tổng · chạm · bộ';banPaint();filterResultView(r);chamNDMonitorView(r,3);chamNDMonitorView(r,4);cePreview.querySelectorAll('[data-ce-preview-item]').forEach(e=>e.remove());let advanced=make('details');advanced.className='ceadvanced';advanced.append(make('summary','Công thức lưu trữ'));for(let x of report.filter(x=>royalLegacyModes.includes(x.name))){x.el.hidden=false;advanced.append(x.el)}advanced.hidden=!el('arch').checked;ceAdvancedTools.append(advanced);
  for(let x of report.filter(x=>royal3Modes.includes(x.name)||royal4Modes.includes(x.name))){
