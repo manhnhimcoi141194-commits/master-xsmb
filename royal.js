@@ -662,17 +662,72 @@ let ledger=[],chains=[];try{ledger=JSON.parse(localStorage.getItem('royalLedger'
 let capDigits=2;const capWidth=x=>x.digits||2,capRate={2:100,3:972,4:9000};let mode='Chão vốn';const saveCapital=()=>{localStorage.setItem('royalLedger',JSON.stringify(ledger));localStorage.setItem('royalCapitalChains',JSON.stringify(chains))};
 window.addEventListener('storage',e=>{if(e.key==='royalLedger'||e.key==='royalCapitalChains'){try{ledger=JSON.parse(localStorage.getItem('royalLedger')||'[]');chains=JSON.parse(localStorage.getItem('royalCapitalChains')||'[]');ledgerView()}catch{}}});const capLabel=n=>({'2D-A mới A0':'A0 · TOP 80','2D-A mới A1':'A1 mới','2D-A mới A2':'A2 mới','2D-A mới A3':'A3 mới','2D-A PA4 liên thông':'A4 · PA4 mới','2D-A HỢP':'PA1-HỢP'}[n]||n).replace(/^PA1\.(\d+).*/,(_,v)=>'PA1.'+({'04':'03','05':'04','08':'05','10':'06'}[v]||v));
 let legacy=ledger.filter(x=>x.mode==='Chão vốn'&&!x.cid).sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id),lc;for(let x of legacy){if(!lc||x.chain===1){lc={id:'legacy-'+x.id,start:x.date,status:'legacy'};chains.push(lc)}x.cid=lc.id}if(legacy.length)saveCapital();
-let config=make('details');config.innerHTML='<summary>＋ Thêm bản ghi</summary><label>Ngày <input id="capDate" type="date"></label><label>Dàn <select id="capPA"></select></label><textarea id="capNums" placeholder="Dán dàn 2D đã chơi"></textarea><label>Tiền / số (k · 1 = 1.000đ) <input id="capMoney" type="number" min="1" value="10"></label><p id="capCost"></p>';let output=make('div'),totals=make('h2'),modebar=make('div');modebar.className='capmode';for(let v of ['Vốn cố định','Chão vốn'])modebar.append(button(v,()=>{mode=v;ledgerView()}));let widthsBar=make('div');widthsBar.className='capmode';for(let n of [2,3,4])widthsBar.append(button(n+'D',()=>{capDigits=n;el('capMoney').value=n===4?1:10;el('capNums').value='';capSources();cost();ledgerView()}));for(const e of [widthsBar,modebar,output])e.dataset.capScope='de';capital.append(make('h2','♛ ROYAL CAPITAL'),widthsBar,modebar,totals,config,output);
+let config=make('details');config.innerHTML='<summary>＋ Thêm bản ghi</summary><label>Ngày <input id="capDate" type="date"></label><label>Dàn <select id="capPA"></select></label><textarea id="capNums" placeholder="Dán dàn 2D đã chơi"></textarea><label>Tiền / số (k · 1 = 1.000đ) <input id="capMoney" type="number" min="1" value="10"></label><p id="capCost"></p>';let output=make('div'),totals=make('h2'),modebar=make('div');modebar.className='capmode';for(let v of ['Vốn cố định','Chão vốn'])modebar.append(button(v,()=>{mode=v;ledgerView()}));let widthsBar=make('div');widthsBar.className='capmode';for(let n of [2,3,4])widthsBar.append(button(n+'D',()=>{capDigits=n;capCESnapshot=null;el('capMoney').value=n===4?1:10;el('capNums').value='';capSources();cost();ledgerView()}));for(const e of [widthsBar,modebar,output])e.dataset.capScope='de';capital.append(make('h2','♛ ROYAL CAPITAL'),widthsBar,modebar,totals,config,output);
 let capMoneyBox=make('details'),capMoneyBody=make('div');capMoneyBox.dataset.capScope='de';capMoneyBox.append(make('summary','Vốn & WIN · Theo chế độ'),totals,capMoneyBody);capital.append(capMoneyBox);let capLinked=linkedPanel(config);config.insertBefore(capLinked,el('capNums'));el('capNums').before(make('small','Bộ lọc chung áp dụng dàn nguồn; vé nhập tay và vé đã lưu không tự thay đổi.'));el('capNums').after(button('Xóa dàn',()=>{el('capNums').value='';cost()}));
-function capSources(){let sel=el('capPA'),old=sel.value;sel.replaceChildren();let names=report.filter(x=>x.a.length&&x.a.every(y=>y.length===capDigits)&&(x.name===old||!x.name.startsWith('2D-A')||royal2DANewKeys.includes(x.name))).map(x=>x.name);names.push('Dàn tùy chọn '+capDigits+'D');if(capDigits===2)names.push(...[100,90,80,70,60,50,40,30,20,10].map(n=>'TOP'+n));for(let n of [...names,'Nhập tay'])sel.add(new Option(capLabel(n),n));sel.value=names.includes(old)||old==='Nhập tay'?old:'Nhập tay';sel.onchange=()=>{let n=sel.value;capLinked.hidden=!n.startsWith('Dàn tùy chọn');customView();el('capNums').value=(n.startsWith('Dàn tùy chọn')?customSets()[capDigits===2?'two':capDigits===3?'three':'four']:n.startsWith('TOP')?topList(+n.slice(3)):report.find(x=>x.name===n)?.a||[]).join(' ');cost()};el('capNums').placeholder='Dán dàn '+capDigits+'D đã chơi';capLinked.hidden=!sel.value.startsWith('Dàn tùy chọn');if(!capLinked.hidden)sel.onchange();}
+// Current 2D source comes from the Dàn số tab. Each selection is an explicit snapshot.
+const capCEOptions={3:[['CE3_NOW','3D · Dàn đang chọn'],['CE3_6T','3D · 6T gốc'],['CE3_5T','3D · 5T mới']],4:[['CE4_NOW','4D · Dàn đang chọn'],['CE4_5N','4D · 5N gốc'],['CE4_BS3','4D · BS3'],['CE4_7N','4D · 7N mới']]};
+const capCELabels=Object.fromEntries(Object.values(capCEOptions).flat());
+const capCENote=make('small');capCENote.id='cap-ce-source-note';capCENote.hidden=true;el('capNums').before(capCENote);
+let capCESnapshot=null;
+function capCESelection(key){
+ const r=rows[+el('day').value];if(!r)return null;
+ const date=next(r[0]),d=selectedCEDigits(r,ceFormulaHeads(r)),base=window.royalExportBase||[],src=source.value;
+ if(el('capDate').value&&el('capDate').value!==date)return {error:'Nguồn dàn hiện tại thuộc '+date+'. Chọn đúng ngày hoặc chuyển Nhập tay.'};
+ let h=[],k=[],nums=[],label=capCELabels[key];
+ if(key==='CE3_NOW'||key==='CE4_NOW'){
+  const width=key==='CE3_NOW'?3:4,selectedMode=width===3?mode3.value:mode4.value;
+  nums=(report.find(x=>x.name===selectedMode)?.a||[]).slice();
+  h=uniq(nums.map(n=>n[width-3]));if(width===4)k=uniq(nums.map(n=>n[0]));
+  label+=' · '+(selectedMode===(width===3?royal3New:royal4New)?(width===4?k.length+'N / ':'')+h.length+'T':selectedMode);
+ }else if(key.startsWith('CE3_')){
+  h=key==='CE3_5T'?d.hundFive:d.hundSix;
+  if(!h?.length)return {error:'Chưa đủ dữ liệu hàng trăm của công thức này.'};
+  nums=uniq(h.flatMap(t=>base.map(n=>t+n)));
+ }else{
+  if(mode3.value!==royal3New||mode4.value!==royal4New)return {error:'Chọn Liên thông 3D–4D trong Dàn số trước để dùng chung hàng trăm.'};
+  h=d.hund;k=key==='CE4_7N'?d.seven:key==='CE4_BS3'?d.alt:d.five;
+  if(!h?.length||!k?.length)return {error:'Chưa đủ hàng trăm hoặc hàng nghìn của công thức này.'};
+  nums=uniq(cross(k,h).flatMap(pair=>base.map(n=>pair+n)));
+  label+=' · '+h.length+'T đang chọn';
+ }
+ if(!nums.length)return {error:'Dàn nguồn đang trống. Kiểm tra lại bộ lọc ở Dàn số.'};
+ return {date,src,nums,label,h,k};
+}
+function capCENotePaint(){
+ const key=el('capPA').value;if(!capCELabels[key]){capCENote.hidden=true;return}
+ capCENote.hidden=false;
+ if(!capCESnapshot){capCENote.textContent='Chọn lại nguồn để lấy dàn hiện tại.';return}
+ if(capCESnapshot.error){capCENote.textContent=capCESnapshot.error;return}
+ const x=capCESnapshot;
+ capCENote.textContent='Nguồn '+x.src+' · '+x.date+' · Trăm '+x.h.join(' ')+(x.k.length?' · Nghìn '+x.k.join(' '):'')+' · '+x.nums.length+' số'+(el('capDate').value!==x.date?' · Ngày không khớp; chọn lại nguồn hoặc nhập tay.':'');
+}
+function capSources(){
+ let sel=el('capPA'),old=sel.value;sel.replaceChildren();
+ let names=report.filter(x=>x.a.length&&x.a.every(y=>y.length===capDigits)&&(x.name===old||!x.name.startsWith('2D-A')||royal2DANewKeys.includes(x.name))).map(x=>x.name);
+ // Legacy internal linked name merely aliases the mutable active formula; replace with clearly labelled options.
+ if(capDigits===3||capDigits===4){names=names.filter(n=>n!==royal3New&&n!==royal4New);for(const [key,label] of capCEOptions[capDigits])sel.add(new Option(label,key));}
+ names.push('Dàn tùy chọn '+capDigits+'D');if(capDigits===2)names.push(...[100,90,80,70,60,50,40,30,20,10].map(n=>'TOP'+n));
+ for(let n of [...names,'Nhập tay'])sel.add(new Option(capLabel(n),n));
+ sel.value=[...sel.options].some(o=>o.value===old)?old:old===(capDigits===3?royal3New:royal4New)&&capDigits!==2?'CE'+capDigits+'_NOW':'Nhập tay';
+ sel.onchange=()=>{
+  let n=sel.value;capLinked.hidden=!n.startsWith('Dàn tùy chọn');customView();capCESnapshot=null;
+  if(capCELabels[n]){capCESnapshot=capCESelection(n);el('capNums').value=(capCESnapshot?.nums||[]).join(' ')}
+  else el('capNums').value=(n.startsWith('Dàn tùy chọn')?customSets()[capDigits===2?'two':capDigits===3?'three':'four']:n.startsWith('TOP')?topList(+n.slice(3)):report.find(x=>x.name===n)?.a||[]).join(' ');
+  capCENotePaint();cost()
+ };
+ el('capNums').placeholder='Dán dàn '+capDigits+'D đã chơi';capLinked.hidden=!sel.value.startsWith('Dàn tùy chọn');
+ if(!capLinked.hidden)sel.onchange();else capCENotePaint();
+}
+el('capDate').addEventListener('change',capCENotePaint);
 
-const parse=()=>uniq(el('capNums').value.split(/[\s,;]+/).filter(n=>new RegExp('^\\d{1,'+capDigits+'}$').test(n)).map(n=>n.padStart(capDigits,'0'))).sort();function cost(){el('capCost').textContent=parse().length+' số · '+money(parse().length*(+el('capMoney').value||0)*1000)+' · Nhận nếu trúng: '+money(parse().length?(+el('capMoney').value||0)*1000*capRate[capDigits]:0)}el('capNums').oninput=el('capMoney').oninput=cost;
+
+const parse=()=>uniq(el('capNums').value.split(/[\s,;]+/).filter(n=>new RegExp('^\\d{1,'+capDigits+'}$').test(n)).map(n=>n.padStart(capDigits,'0'))).sort();function cost(){el('capCost').textContent=parse().length+' số · '+money(parse().length*(+el('capMoney').value||0)*1000)+' · Nhận nếu trúng: '+money(parse().length?(+el('capMoney').value||0)*1000*capRate[capDigits]:0)}el('capNums').oninput=()=>{if(capCELabels[el('capPA').value]&&capCESnapshot?.nums){capCENotePaint();if(parse().join(' ')!==capCESnapshot.nums.slice().sort().join(' '))capCENote.textContent+=' · Đã sửa tay';}cost()};el('capMoney').oninput=cost;
 function capResult(x){let r=royalResultRow(x.date),c=x.nums.length*x.stake,w=r?x.nums.includes(r[1].slice(-capWidth(x))):null,p=w===null?null:w?capRate[capWidth(x)]*x.stake:0;return {...x,c,w,p,net:p===null?null:p-c,db:r?r[1].slice(-capWidth(x)):'—'}}
 function chainRows(c){return ledger.filter(x=>x.cid===c.id).sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id).map(capResult)}
 function chainStats(c){let a=chainRows(c),initial=a.filter(x=>x.date===a[0]?.date).reduce((n,x)=>n+x.c,0),net=a.reduce((n,x)=>n+(x.net??0),0);return {a,initial,net,balance:initial+net,pending:a.some(x=>x.w===null)}}
 function settleCapital(){let changed=false;for(let c of chains){if(['active','closing'].includes(c.status)){let z=chainStats(c);if(!z.pending&&(c.status==='closing'||(z.a.length>0&&z.a.filter(x=>x.date===z.a.at(-1).date).every(x=>x.w===false)))){c.status=(z.a.length>0&&z.a.filter(x=>x.date===z.a.at(-1).date).every(x=>x.w===false))?'miss':'stopped';c.end=z.a.at(-1).date;c.final=z.net;changed=true}}}if(changed)saveCapital()}
-config.append(button('Lưu bản ghi',()=>{let nums=parse(),stake=+el('capMoney').value*1000,date=el('capDate').value;if(!nums.length||!Number.isSafeInteger(stake)||stake<=0||!date)return alert('Nhập đủ dữ liệu');if(!globalThis.royalLockWindow.allowed(date))return alert('Ngoài giờ chốt 21:00–20:14 JP');settleCapital();let c=chains.find(x=>capWidth(x)===capDigits&&x.status==='active');if(mode==='Chão vốn'){if(chains.some(x=>capWidth(x)===capDigits&&x.status==='closing'))return alert('Còn chuỗi đang chờ chốt');if(c){let z=chainStats(c);if(date<z.a.at(-1).date||(z.pending&&date!==z.a.at(-1).date))return alert('Chờ kết quả bản ghi trước hoặc chọn ngày mới');}else{c={id:String(Date.now()),start:date,status:'active',digits:capDigits};chains.push(c)}}if(!globalThis.royalLockWindow.allowed(date))return alert('Ngoài giờ chốt 21:00–20:14 JP');ledger.push({id:Math.max(Date.now(),...ledger.map(x=>typeof x.id==='number'?x.id+1:0)),savedAt:new Date().toISOString(),date,nums,stake,digits:capDigits,pa:el('capPA').value,chain:mode==='Chão vốn'?new Set([...chainRows(c).map(x=>x.date),date]).size:1,mode,...(mode==='Chão vốn'?{cid:c.id}:{})});saveCapital();config.open=false;ledgerView()}));
-function capDetail(x){let d=make('details'),h=make('summary',`${capDateShort(x.date)} · ${x.nums.length}s · ${x.w===null?'CHỜ':x.w?'WIN':'MISS'} · ${x.net===null?'—':money(x.net)}`);h.className=x.w===null?'gold':x.w?'win':'miss';d.append(h,make('p',`${capLabel(x.pa)} | ${money(x.stake)}/s | Cược ${money(x.c)} | Nhận ${x.p===null?'—':money(x.p)} | ĐB ${x.db}`),make('p',[...x.nums].sort().join(' ')));return d}
+config.append(button('Lưu bản ghi',()=>{let nums=parse(),stake=+el('capMoney').value*1000,date=el('capDate').value;if(!nums.length||!Number.isSafeInteger(stake)||stake<=0||!date)return alert('Nhập đủ dữ liệu');if(capCELabels[el('capPA').value]&&(!capCESnapshot?.date||capCESnapshot.date!==date))return alert('Nguồn dàn khác ngày hoặc chưa chọn. Chọn lại nguồn hoặc Nhập tay.');if(!globalThis.royalLockWindow.allowed(date))return alert('Ngoài giờ chốt 21:00–20:14 JP');settleCapital();let c=chains.find(x=>capWidth(x)===capDigits&&x.status==='active');if(mode==='Chão vốn'){if(chains.some(x=>capWidth(x)===capDigits&&x.status==='closing'))return alert('Còn chuỗi đang chờ chốt');if(c){let z=chainStats(c);if(date<z.a.at(-1).date||(z.pending&&date!==z.a.at(-1).date))return alert('Chờ kết quả bản ghi trước hoặc chọn ngày mới');}else{c={id:String(Date.now()),start:date,status:'active',digits:capDigits};chains.push(c)}}if(!globalThis.royalLockWindow.allowed(date))return alert('Ngoài giờ chốt 21:00–20:14 JP');ledger.push({id:Math.max(Date.now(),...ledger.map(x=>typeof x.id==='number'?x.id+1:0)),savedAt:new Date().toISOString(),date,nums,stake,digits:capDigits,pa:el('capPA').value,...(capCESnapshot?.date===date&&capCELabels[el('capPA').value]?{paLabel:capCESnapshot.label+(nums.join(" ")!==capCESnapshot.nums.slice().sort().join(" ")?" · sửa tay":""),source2D:capCESnapshot.src}:{}),chain:mode==='Chão vốn'?new Set([...chainRows(c).map(x=>x.date),date]).size:1,mode,...(mode==='Chão vốn'?{cid:c.id}:{})});saveCapital();config.open=false;ledgerView()}));
+function capDetail(x){let d=make('details'),h=make('summary',`${capDateShort(x.date)} · ${x.nums.length}s · ${x.w===null?'CHỜ':x.w?'WIN':'MISS'} · ${x.net===null?'—':money(x.net)}`);h.className=x.w===null?'gold':x.w?'win':'miss';d.append(h,make('p',`${x.paLabel||capCELabels[x.pa]||capLabel(x.pa)} | ${money(x.stake)}/s | Cược ${money(x.c)} | Nhận ${x.p===null?'—':money(x.p)} | ĐB ${x.db}`),make('p',[...x.nums].sort().join(' ')));return d}
 const capDateShort=d=>d?d.split('-').reverse().slice(0,2).join('/'):'—';
 const capDateFull=d=>d?d.split('-').reverse().join('/'):'—';
 const capStatus=c=>({active:'ĐANG THEO DÕI',closing:'CHỜ CHỐT',miss:'MISS · KẾT THÚC',stopped:'ĐÃ DỪNG',legacy:'LỊCH SỬ CŨ · CHƯA CHỐT'}[c.status]||c.status);

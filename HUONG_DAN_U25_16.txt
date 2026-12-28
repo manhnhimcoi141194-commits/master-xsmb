@@ -1,0 +1,8 @@
+ROYAL U25.16 · NGUỒN 3D–4D TRONG VỐN
+Ghi đè 9 tệp ứng dụng như bản trước; giữ xsmb.csv, localStorage và bản khóa.
+Vốn > Ghi đề > 3D: Dàn đang chọn (sao chép đúng dàn từ Dàn số), 6T gốc, 5T mới.
+Vốn > Ghi đề > 4D: Dàn đang chọn, 5N gốc, BS3, 7N mới. Ba nguồn hàng nghìn dùng chung hàng trăm đang chọn ở Dàn số trong chế độ liên thông. Không tự đổi nguồn 2D. Muốn đổi nguồn 2D/hàng trăm, chỉnh ở Dàn số rồi chọn lại nguồn tại Vốn.
+Giữ nguồn C+E và các công thức cũ, dàn tùy chọn, nhập tay. Tên cũ của công thức liên thông được thay bằng Dàn đang chọn để không nhầm giữa 5T/6T và 5N/7N.
+Hiển thị ngày dàn, nguồn 2D, chạm hàng trăm/nghìn và số lượng. Chỉ lấy dàn khi chọn nguồn, không tự thay nội dung đang nhập. Không cho dùng dàn mới sai ngày; nếu muốn ghi dữ liệu khác ngày dùng Nhập tay.
+Không sửa bản ghi cũ hay bản khóa. Tên nguồn mới lưu theo thời điểm lấy dàn; nếu sửa tay có ghi chú.
+Kiểm thử trình duyệt mobile: chọn nguồn PA1.02, 5T; kiểm tra cả 7 lựa chọn mới, 4D có đuôi 3D đúng theo dàn đang chọn, ngày khác bị chặn, render không đổi dàn đang nhập, không lỗi JS. Không thực hiện cược.
