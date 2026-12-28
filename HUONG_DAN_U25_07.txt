@@ -1,0 +1,7 @@
+ROYAL U25.07 · LỊCH SỬ TÍCH HỢP TRONG APP
+Chép 9 tệp ứng dụng trong ZIP vào thư mục royal, ghi đè tệp cùng tên. Không xóa dữ liệu xsmb.csv, bản khóa hoặc bộ nhớ trình duyệt.
+Dàn số > 3D–4D > Thống kê riêng hàng trăm / hàng nghìn > Lịch sử mới.
+Công cụ > Lịch sử tổng hợp > Lịch sử bản ghi > Đối chiếu công thức > Lịch sử mới.
+Cả hai dùng khoảng ngày của bảng cha. Hàng nghìn và hàng trăm chấm độc lập; 3D/4D dùng cùng nguồn 2D đang chọn và bộ lọc đuôi hiện tại. Không áp dụng bộ lọc chạm ngày trước vào bảng đối chứng mới. Đối chứng cũ và bản khóa không thay đổi.
+BS3 và 7N dùng dữ liệu nghiên cứu hiện có (tối đa 180 kỳ, kỳ thiếu ghi rõ). Không hồi cứu giả bản khóa.
+Cập nhật bộ nhớ đệm, giữ file ROYAL_56S_4D.html cùng thư mục index.html.

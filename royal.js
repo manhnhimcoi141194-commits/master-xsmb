@@ -173,7 +173,7 @@ function ceQuickActions(){
  const actions=make('div');actions.className='ce-quick-lock-row';
  const lock=button('Khóa dàn',()=>window.royalCELock?.());lock.id='ce-quick-lock';
  const history=button('Lịch sử 2D–4D',()=>window.royalOpenLinkedHistory?.());
- actions.append(lock,history);const note=make('small','Chưa khóa');note.id='ce-quick-status';root.append(copies,actions,note);return root;
+ actions.append(lock,history);const note=make('small','Chưa khóa');note.id='ce-quick-status';const compare=button('Lịch sử nghìn mới / 7N / 3D',()=>window.royalOpen56Compare?.(next(rows[+el('day').value][0]),'nghin'));compare.style.width='100%';root.append(copies,actions,compare,note);return root;
 }
 function exportAll(txt){let three=report.find(x=>x.name===mode3.value)?.a||[],four=report.find(x=>x.name===mode4.value)?.a||[],two=window.royalExportBase||uniq(three.map(n=>n.slice(-2)));let d=next(rows[+el("day").value][0]);let content="MANH JP MB – ROYAL PRO\nNgày: "+d+"\n";for(let [k,a] of [[mode4.value,four],[mode3.value,three],["2D",two]]){content+="\n========== "+k+" ==========\nTổng số: "+a.length+"\n";for(let i=0;i<a.length;i+=10)content+=a.slice(i,i+10).join(" ")+"\n"}if(!txt){navigator.clipboard.writeText(content).catch(()=>prompt("Copy",content));return}let u=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"})),a=make("a");a.href=u;a.download="ROYAL_4D_3D_2D_"+d+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}let exportBar=make('div');exportBar.className='r13-tabs';exportBar.append(button("COPY ALL",()=>exportAll(false)),button("TXT ALL",()=>exportAll(true)),button('PNG',()=>{let d=make('dialog');d.className='v59dialog';let items=[['2D',window.royalExportBase||[]],[mode3.value,report.find(x=>x.name===mode3.value)?.a||[]],[mode4.value,report.find(x=>x.name===mode4.value)?.a||[]]],checks=[];d.append(make('h3','Chọn nội dung PNG'));for(let [label,nums] of items){let l=make('label',label+' · '+nums.length+'s'),c=make('input');c.type='checkbox';c.checked=!label.startsWith('4D');l.prepend(c);d.append(l);checks.push(c)}d.append(button('Xem trước',()=>{let a=items.filter((_,i)=>checks[i].checked).map(([label,nums])=>({label,nums}));if(!a.length)return;d.close();previewPNG('MANH JP XSMB · '+next(rows[+el('day').value][0]),a,'numbers')}),button('Đóng',()=>d.close()));document.body.append(d);d.onclose=()=>d.remove();d.showModal()}));const prefixExport=make('div');prefixExport.className='ce-quick-copy';prefixExport.append(button('Copy hàng trăm',()=>copy(uniq((report.find(x=>x.name===mode3.value)?.a||[]).map(n=>n[0])))),button('Copy đầu 4D',()=>copy(uniq((report.find(x=>x.name===mode4.value)?.a||[]).map(n=>mode4.value===royal4New?n[0]:n.slice(0,2))))));ceAdvancedTools.append(exportBar,prefixExport);let custom=make('details');custom.innerHTML='<summary>Ghép tùy chọn (cũ)</summary>';ceAdvancedTools.append(custom,ceRefSlot);
 let shared={src:'current',manual:'',hund:'HỢP C+E',head:'Nhập tay',h:'',k:'0123456789',extra3:'',extra4:''};try{Object.assign(shared,JSON.parse(localStorage.getItem('royalLinked36')||'{}'))}catch{}
@@ -419,7 +419,21 @@ function refresh56(){
 }
 function later56(){clearTimeout(refreshTimer);refreshTimer=setTimeout(refresh56,180)}
 headNotice.textContent='Đang tính lịch sử 56S…'
-headDan.insertBefore(button('Xem 56S và đối chiếu 4D',()=>document.getElementById('openBS3')?.click()),headHeader)
+function openBS3View(date,mode){
+ const existing=document.querySelector('#royal-bs3-dialog');if(existing?.open)return;
+ const d=make('dialog');d.id='royal-bs3-dialog';d.className='royal-bs3-dialog';
+ const header=make('div');header.className='royal-bs3-toolbar';const close=button('Đóng ×',()=>d.close());close.type='button';
+ const link=make('a','Mở riêng');link.href='./ROYAL_56S_4D.html'+(/^\d{4}-\d{2}-\d{2}$/.test(date)?'#'+date+(['nghin','tram','3d','4d'].includes(mode)?'/'+mode:''):'');link.target='_blank';link.rel='noopener';
+ header.append(make('strong','56S · Đối chiếu 4D'),link,close);
+ const note=make('small','Đang mở dữ liệu…');note.className='royal-bs3-note';const frame=make('iframe');frame.title='Đề đầu V2-B và đối chiếu 4D';frame.src=link.href;
+ frame.addEventListener('load',()=>{try{note.textContent=frame.contentDocument?.getElementById('app')?'':'Không tải được trang 56S. Kiểm tra tệp ROYAL_56S_4D.html hoặc bấm Mở riêng.'}catch{note.textContent='';}note.hidden=!note.textContent});
+ frame.addEventListener('error',()=>{note.hidden=false;note.textContent='Không tải được trang 56S. Hãy kiểm tra tệp ROYAL_56S_4D.html.'});
+ const onMessage=e=>{if(e.source===frame.contentWindow&&e.origin===location.origin&&e.data==='royal-bs3-close'&&d.open)d.close()};
+ window.addEventListener('message',onMessage);d.addEventListener('close',()=>{window.removeEventListener('message',onMessage);d.remove()},{once:true});
+ d.append(header,note,frame);document.body.append(d);d.showModal()
+}
+window.royalOpen56Compare=openBS3View;
+const openBS3Button=button('Xem 56S và đối chiếu 4D',()=>openBS3View(headDay.value));openBS3Button.id='openBS3';openBS3Button.type='button';headDan.insertBefore(openBS3Button,headHeader)
 // One deterministic random permutation per date, shared by all four nested tiers.
 // Seed does not use the actual result. No reseeding on navigation or reload.
 function headRandomOrder(r){
@@ -1017,7 +1031,7 @@ function flushHistory(){let root=el('history');if(historyPending&&root&&historyV
 document.addEventListener('toggle',flushHistory,true);
 window.addEventListener('royal-tab-change',flushHistory);
 document.addEventListener('click',()=>{if(historyPending)queueMicrotask(flushHistory)});
-window.royalOpenLinkedHistory=()=>{if(/^(PA1\.0[1-6]|F(?:[5-9]|10)|TOP\d+)$/.test(source.value)){historySource=source.value;historyModeChoice=mode4.value===royal4New;historyPage=0}tab=5;showTab();historyTool.open=true;if(hist.tagName==='DETAILS')hist.open=true;history58(rows[+el('day').value]);historyTool.scrollIntoView({block:'start'})};
+window.royalOpenLinkedHistory=()=>{if(/^(PA1\.0[1-6]|F(?:[5-9]|10)|TOP\d+)$/.test(source.value)){historySource=source.value;historyModeChoice=mode4.value===royal4New;historyPage=0}tab=5;showTab();if(historyTool.hidden){const b=[...tools.querySelectorAll('.r13-tools button')].find(x=>x.textContent.includes('LỊCH SỬ TỔNG HỢP'));b?.click();historyTool.hidden=false}historyTool.open=true;if(hist.tagName==='DETAILS')hist.open=true;history58(rows[+el('day').value]);historyTool.scrollIntoView({block:'start'})};
 function royalHistoryBase(p,src,choices,date){if(!p)return null;if(src==='Dàn nhập tay')return choices[date]?.manual?.match(/\b\d{2}\b/g)||null;if(src.startsWith('TOP'))return royalTopFor(p,+src.slice(3));if(src.startsWith('PA1.')){let idx=[0,1,3,4,5,6][+src.slice(4)-1];return idx===undefined?null:royalPAHistoryNums(p,idx,true)}let key=royal2DASourceKeys[+src.slice(1)];return key?sets(p)[key]||null:null}
 function royalHistoryLocked(r,m3,m4,locks,oldRecords){let x=locks[r[0]],legacy=oldRecords.get(r[0]);const validLock=o=>o&&Number.isFinite(Date.parse(o.savedAt))&&Date.parse(o.savedAt)<Date.parse(r[0]+'T18:15:00+07:00');if(!validLock(x))x=validLock(legacy)?legacy:null;let v=x?.sets||{},l3=Array.isArray(v[m3])&&v[m3].length?v[m3]:null,l4=Array.isArray(v[m4])&&v[m4].length?v[m4]:null,l2=x&&Array.isArray(x.tails)?x.tails:l3||l4?uniq((l3||l4).map(n=>n.slice(-2))):null,lockLists={2:l2,3:l3,4:l4},counts=[2,3,4].map(n=>lockLists[n]?.length??null),st=[2,3,4].map(n=>Array.isArray(lockLists[n])?lockLists[n].includes(r[1].slice(-n)):null),adaptive=m4===royal4New&&l4&&x?.adaptive?.ready?x.adaptive:null;return {lockLists,counts,st,adaptive,h3:l3?uniq(l3.map(n=>n[0])):[],h4:l4?uniq(l4.map(n=>n.slice(0,2))):[],locked:!!x,source:x?.source||'—',savedAt:x?.savedAt||'',reason:!x?'Chưa có bản khóa':!l3||!l4?'Bản khóa chưa có đủ công thức này':st[2]?'Trúng 4D':!st[0]?'Trượt 2D':!st[1]?'Trượt 3D':'Trượt 4D'}}
 function royalLayerDiagnostic(z){
@@ -1028,6 +1042,61 @@ function royalLayerDiagnostic(z){
  return {two:tail4,hundred:h3,hundred4:h4,thousand:k4,pair:p4,tail3,fail3:first(z.st[1]!==null,z.st[1],[[tail3,'Đuôi 2D'],[h3,'Hàng trăm']]),fail4:first(z.st[2]!==null,z.st[2],[[tail4,'Đuôi 2D'],[h4,'Hàng trăm'],[k4,'Hàng nghìn'],[p4,'Cặp đầu 4D']])}
 }
 function royalLayerSummary(data){const keys=['Đuôi 2D','Hàng trăm','Hàng nghìn','Cặp đầu 4D','Thiếu bộ ghép','Thiếu dữ liệu','Trúng'],three=Object.fromEntries(keys.map(k=>[k,0])),four={...three};for(let z of data){let q=z.layers||royalLayerDiagnostic(z);three[q.fail3]++;four[q.fail4]++}return {three,four}}
+
+// Native retrospective comparison shared by the two existing history screens.
+function royalDigitHistoryPanel(target,all,sourceName,tailFor,existing=null){
+ const d=make('details');d.className='royal-cham4d-monitor royal-digit-history-native';
+ d.append(make('summary','Lịch sử mới · 5N / BS3 / 7N / 5T / 3D–4D'));
+ const body=make('div'),control=make('select'),out=make('div');
+ for(const [k,t] of [['nghin','Hàng nghìn · 5N / BS3 / 7N'],['tram','Hàng trăm · 6T / 5T'],['3d','3D · gốc / mới'],['4d','4D · gốc / mới']])control.add(new Option(t,k));
+ control.setAttribute('aria-label','Nhóm lịch sử mới');control.style.cssText='width:100%;max-width:100%;margin:8px 0';
+ body.append(control,out);d.append(body);let page=0,cache=null;
+ const byDate=new Map(all.map(r=>[next(r[0]),r]));
+ function calc(){
+  const saved=new Map((window.royalSevenHistory?.()||[]).map(x=>[x.date,x])),cursor=royalAdaptiveCursor(all);
+  return target.map(r=>{
+   const p=byDate.get(r[0]);if(!p||next(p[0])!==r[0])return {r};
+   const z=existing?.get(r[0]),ad=z?.adaptive||cursor(p),base=ad.ready?cleanDigits(ad.heads):null,t=royalHundredTrial(p,all),h=cleanDigits(royalHund6(p)),x=saved.get(r[0]);
+   const match=x&&x.source===p[0]&&base&&cleanDigits(x.base).join('')===base.join('');
+   return {r,p,base,alt:match?cleanDigits(x.alt):null,seven:match?cleanDigits(x.seven):null,hund:h,five:t?.five||null,getTails:()=>tailFor(p,r,z)};
+  })
+ }
+ function paint(){
+  if(!d.open)return;cache??=calc();const mode=control.value;
+  const specs=mode==='nghin'?[['5N gốc','base'],['5N thay BS3','alt'],['7N mới','seven']]:mode==='tram'||mode==='3d'?[['6T gốc','hund'],['5T mới','five']]:[['5N + 6T','base'],['BS3 + 6T','alt'],['7N + 6T','seven'],['7N + 5T','seven5']];
+  const act=r=>mode==='nghin'?r[1][1]:mode==='tram'?r[1][2]:r[1].slice(mode==='3d'?-3:-4);
+  const vals=cache.map(x=>{
+   const tails=mode==='3d'||mode==='4d'?(x.p?(x.tails??=x.getTails()):null):null,db=x.r[1];
+   return {r:x.r,v:specs.map(([,k])=>{const a=x[k];if(mode==='nghin'||mode==='tram')return a?.length?{win:a.includes(act(x.r)),count:a.length,label:a.join(' ')}:null;
+   if(!Array.isArray(tails))return null;const tail=tails.includes(db.slice(-2));
+   if(mode==='3d')return a?.length?{win:tail&&a.includes(db[2]),count:a.length*tails.length,label:a.join(' ')}:null;
+   const n=k==='seven5'?x.seven:a,h=k==='seven5'?x.five:x.hund;
+   return n?.length&&h?.length?{win:tail&&n.includes(db[1])&&h.includes(db[2]),count:n.length*h.length*tails.length,label:n.join(' ')+' / '+h.join(' ')}:null;
+   })};
+  });
+  out.replaceChildren(make('small',target.length+' kỳ · Hồi cứu, không ghi đè bản khóa. '+(mode==='nghin'?'Chấm hàng nghìn độc lập. 7N = bỏ VT3 + BS1–3.':mode==='tram'?'Chấm hàng trăm độc lập.': 'Nguồn 2D: '+sourceName+' · cùng đuôi cho tất cả bản; chấm đủ '+mode.toUpperCase()+'. Không áp dụng chạm ngày trước.')));
+  const cards=make('div');cards.className='royal-history-cards';cards.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
+  specs.forEach(([name],i)=>{const a=vals.map(x=>x.v[i]).filter(Boolean),w=a.filter(x=>x.win).length,c=make('div');c.append(make('small',name),make('strong',w+'/'+a.length),make('small',a.length?(100*w/a.length).toFixed(1)+'% · TB '+(a.reduce((s,x)=>s+x.count,0)/a.length).toFixed(1)+'s':'Chưa đủ nguồn'),make('small',(target.length-a.length)+' kỳ thiếu'));cards.append(c)});
+  out.append(cards);
+  const total=Math.max(1,Math.ceil(vals.length/30));page=Math.min(page,total-1);
+  const nav=make('div');nav.className='royal-history-actions';const prev=button('‹ Trước',()=>{page--;paint()}),nxt=button('Sau ›',()=>{page++;paint()});prev.disabled=page===0;nxt.disabled=page===total-1;nav.append(prev,make('small',(page+1)+'/'+total),nxt);out.append(nav);
+  const scroll=make('div');scroll.style.overflowX='auto';const table=make('table');table.className='hist35';table.style.cssText='width:100%;table-layout:fixed;font-size:12px';const h=make('tr');for(const t of ['Ngày',mode==='nghin'?'Nghìn':mode==='tram'?'Trăm':mode.toUpperCase(),...specs.map(x=>x[0])]){const c=make('th',t);c.style.cssText='font-size:11px;white-space:normal;overflow-wrap:anywhere';h.append(c)}table.append(h);
+  for(const x of vals.slice(page*30,(page+1)*30)){
+   const tr=make('tr');tr.append(make('td',x.r[0].slice(8)+'/'+x.r[0].slice(5,7)),make('td',act(x.r)));
+   for(const v of x.v){const c=make('td');c.style.cssText='font-size:11px;white-space:normal;overflow-wrap:anywhere;padding:4px 1px';if(v){const state=make('b',v.win?'WIN':'MISS');state.style.color=v.win?'#70e6ae':'#ff8795';c.append(state,make('small',v.label));if(mode==='3d'||mode==='4d')c.append(make('small',v.count+'s'))}else c.textContent='—';tr.append(c)}table.append(tr)
+  }scroll.append(table);out.append(scroll);
+ }
+ control.onchange=()=>{page=0;paint()};d.addEventListener('toggle',()=>{if(d.open)paint()});
+ // The head engine may finish after the native history section is first opened.
+ d.royalRefreshDigitHistory=()=>{cache=null;if(d.open)paint()};
+ return d;
+}
+window.addEventListener('royal-seven-ready',()=>document.querySelectorAll('.royal-digit-history-native').forEach(d=>d.royalRefreshDigitHistory?.()));
+window.royalNativePrefixHistory=(end,limit)=>{
+ const all=royalAdaptiveRows(),target=all.filter(r=>r[0]<=end).reverse().slice(0,limit||Infinity),src=source.value;
+ let choices={};try{choices=JSON.parse(localStorage.getItem('royalHomeChoices')||'{}')}catch{}
+ return royalDigitHistoryPanel(target,all,royalJointSourceLabel(src),(p,r)=>{const a=royalHistoryBase(p,src,choices,r[0]);return Array.isArray(a)?royalCETails(a,p,royal4New):null});
+};
 function history58(latest){const root=el('history'),serial=++historySerial;if(!root||!latest)return;if(!historyVisible(root)){historyPending=latest;return}historyPending=null;root.replaceChildren();
  let choices={},locks={};try{choices=JSON.parse(localStorage.getItem('royalHomeChoices')||'{}')||{}}catch{}try{locks=JSON.parse(localStorage.getItem('royalCEHistory6913')||'{}')||{}}catch{}
  const oldRecords=new Map();for(let x of records||[]){if(!oldRecords.has(x.target)||x.savedAt>oldRecords.get(x.target).savedAt)oldRecords.set(x.target,x)}
@@ -1059,6 +1128,7 @@ function history58(latest){const root=el('history'),serial=++historySerial;if(!r
   pageHost.append(t);if(!list.length)pageHost.append(make('p','Không có dữ liệu trong khoảng ngày này'));
  }
  function finish(){if(serial!==historySerial)return;const start=data.at(-1)?.r[0]||'—',end=data[0]?.r[0]||'—';status.textContent=start+' → '+end+' · '+data.length+' kỳ'+(!window.royalCycleArchive?' · Đang chờ kho lịch sử':'');stats.className='royal-history-cards';for(let [j,n] of [2,3,4].entries()){let w=data.filter(z=>z.st[j]===true).length,m=data.filter(z=>z.st[j]===false).length,total=data.reduce((s,z)=>s+(z.counts[j]??0),0),b=make('div');b.append(make('small',n+'D'),make('strong',w+m?(100*w/(w+m)).toFixed(1)+'%':'—'),make('small',w+' trúng / '+m+' trượt'),make('small',(data.length-w-m)+' thiếu · '+total.toLocaleString('vi-VN')+'s'));stats.append(b)}
+  if(kind==='calc')actions.before(royalDigitHistoryPanel(target,all,royalJointSourceLabel(src),(p,r,z)=>z?.base??null,new Map(data.map(z=>[z.r[0],z]))));
   let audit=royalLayerSummary(data),diagnostics=make('section');diagnostics.className='royal-cham4d-monitor';diagnostics.append(make('strong','NGUYÊN NHÂN TRƯỢT · 3D / 4D'));let tbl=make('table');tbl.className='hist35';tbl.innerHTML='<thead><tr><th>Tầng</th><th>3D</th><th>4D</th></tr></thead>';for(let label of ['Đuôi 2D','Hàng trăm','Hàng nghìn','Cặp đầu 4D','Thiếu bộ ghép','Thiếu dữ liệu']){if(!audit.three[label]&&!audit.four[label])continue;let r=make('tr');r.append(make('td',label),make('td',String(audit.three[label])),make('td',String(audit.four[label])));tbl.append(r)}diagnostics.append(tbl,make('small','Mỗi kỳ ghi một nguyên nhân đầu tiên: đuôi → trăm → nghìn → cặp đầu. Không tính kỳ thiếu dữ liệu là trượt.'));actions.before(diagnostics);
   if(linked){let m=data.filter(z=>z.st[1]===true&&z.st[2]!==null),h=m.filter(z=>z.st[2]===true).length;stats.after(make('p','Liên thông: 4D trúng khi 3D trúng '+h+'/'+m.length+' · '+(m.length?(100*h/m.length).toFixed(1)+'%':'—')))}
   for(let [n,on,key] of [[3,historyCham3Enabled,'cham3'],[4,historyChamEnabled,'cham']])if(on){let v=royalCham4DSummary(data.map(z=>z[key])),mon=make('div');mon.className='royal-cham4d-monitor';mon.append(make('strong','ĐỐI CHỨNG CHẠM '+n+'D NGÀY TRƯỚC'));if(v.days){let boxes=make('div');boxes.className='royal-history-cards';for(let [label,w,count] of [[n+'D gốc',v.wb,v.before],['Sau lọc',v.wa,v.after]]){let b=make('div');b.append(make('small',label),make('strong',w+'/'+v.days),make('small',count.toLocaleString('vi-VN')+' số'));boxes.append(b)}mon.append(boxes,make('p','Giảm '+v.removed.toLocaleString('vi-VN')+' số · '+(v.reduce===null?'—':v.reduce.toFixed(1)+'%')+' · Mất '+v.lost+' WIN'),make('small','Chỉ thống kê những kỳ có đủ dàn nguồn. Không thay đổi dàn gốc hay bản khóa.'))}else mon.append(make('small','Chưa có đủ dàn để đối chứng'));actions.before(mon)}

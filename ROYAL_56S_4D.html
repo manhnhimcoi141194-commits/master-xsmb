@@ -1,6 +1,7 @@
 <!doctype html><html lang="vi"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ROYAL · 56S và 4D</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#091321;color:#f0f4fc;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:810px;margin:auto;padding:18px 13px 48px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}header{border-bottom:1px solid #304259;padding-bottom:12px}h1{font-size:24px;margin:0;letter-spacing:-.7px}h2{font-size:18px;margin:18px 0 8px}small,p,summary{color:#afc0d6;font-size:13px}p{margin:6px 0}b,.gold{color:#ffda88}button,select,input,textarea{font:inherit;background:#192b40;border:1px solid #40546c;border-radius:10px;padding:10px;color:#f2f6ff;max-width:100%}button,summary,select{cursor:pointer}button:active{background:#4d647d}button:focus-visible,select:focus-visible{outline:2px solid gold}button:disabled{opacity:.55}.cards{display:grid;grid-template-columns:1fr 1fr;gap:9px}article,details,.box{padding:12px;background:#101f31;border:1px solid #273b52;border-radius:15px;margin:6px 0}article{min-width:0;border-top:3px solid #ffda88}article+article{border-top-color:#68d7eb}strong{display:block;font-size:clamp(19px,5.3vw,28px);letter-spacing:2px}article button{width:100%;font-size:13px;margin-top:10px;padding:10px 1px}.yes{color:#68e4b7}.no{color:#ffa999}.aqua{color:#86e1f0}table{border-collapse:collapse;width:100%;font-size:14px;text-align:center}td,th{padding:9px 2px;border-bottom:1px solid #273b52}th{color:#afc0d6;font-size:12px}td:first-child{text-align:left}tr[data-i]{cursor:pointer}tr[data-i]:hover,.selected{background:#213752}tr button{font-size:13px;padding:4px;background:none;border:0;text-decoration:underline}textarea{width:100%;height:96px;margin:6px 0}summary{font-weight:600}.main{background:#ffda88;color:#122033;font-weight:700}#note{color:#ffda88}#list{word-break:break-all;font-family:monospace}#msg{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#fff;color:#101f31;box-shadow:0 4px 30px #0008;border-radius:10px;padding:10px;min-width:220px;text-align:center}#msg:empty{display:none} @media(max-width:380px){main{padding:10px 7px}article,.box{padding:8px}td{font-size:12px}strong{letter-spacing:1px}}
+#extraHistory{margin-top:16px;border:1px solid #526275;border-radius:12px;padding:12px}#extraHistory h2{margin:0 0 8px}#extraHistory .hist-scroll{overflow:auto}#extraHistory table{min-width:0;width:100%;font-size:12px}#extraHistory th,#extraHistory td{padding:7px 3px;white-space:normal}#extraHistory td small{display:block;font-size:11px}#extraHistory .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#extraHistory article{min-width:0;padding:8px}#extraHistory article strong{font-size:21px}#extraHistory td button{padding:4px;font-size:12px}
 </style>
 <main>
 <header><div><b>♛ MANH JP · ROYAL 4D</b><h1>Đề đầu V2-B & 4D</h1></div><button id=closePanel hidden>Đóng ×</button></header>
@@ -14,7 +15,8 @@
 <p>TOP80 V1 được xếp từ kết quả ngày trước. Cả hai bản dùng cùng 80 đuôi và hàng trăm C+E gốc. Bộ lọc tháng, V2 và số cấm của các công cụ khác không lọc thêm đuôi tại đây.</p>
 <p>5N dùng công thức thích ứng ROYAL 180 kỳ với quy tắc tháng mặc định khi huấn luyện. BS3 dùng 107 vị trí, học trên 180 kỳ và chọn nguồn theo 180 lần chấm trước. Trong các chạm ngoài 5N, hai hạng đầu được 2 điểm, hạng ba được 1 điểm. Chọn vị trí nguồn có tổng điểm cao nhất, ưu tiên vị trí trước khi bằng điểm. Lấy chạm hạng ba của nguồn đó, ưu tiên số nhỏ khi đồng điểm.</p>
 <p>Thay vị trí trúng ít nhất của 5N đã sắp tăng dần trong 30 kỳ trước. Nếu hòa, thay vị trí đứng trước. Dàn 4D chỉ trúng khi khớp đủ bốn số cuối ĐB.</p></details>
-<h2>Lịch sử 4D</h2><div class=line><select id=range aria-label="Khoảng kiểm tra"><option value=m>Tháng 12/2026</option><option value=7>7 kỳ</option><option value=15>15 kỳ</option><option value=30>30 kỳ</option><option value=60>60 kỳ</option><option value=90>90 kỳ</option><option value=180>180 kỳ</option><option value=l>30 kỳ theo dõi</option></select><button id=exportCSV>Xuất CSV</button></div>
+<section id=extraHistory><h2>Lịch sử chạm · 3D / 4D</h2><div class=line><label>Nhóm <select id=extraMode><option value=nghin>Hàng nghìn · 3 bản</option><option value=tram>Hàng trăm · 2 bản</option><option value=3d>3D · TOP80</option><option value=4d>4D · TOP80</option></select></label><label>Kỳ <select id=extraRange><option>7</option><option>15</option><option selected>30</option><option>60</option><option>90</option><option>180</option></select></label></div><p id=extraNote></p><div id=extraStats class=cards></div><div class=hist-scroll><table><thead id=extraCols></thead><tbody id=extraRows></tbody></table></div></section>
+<h2>Lịch sử 4D · Gốc và BS3</h2><div class=line><select id=range aria-label="Khoảng kiểm tra"><option value=m>Tháng 12/2026</option><option value=7>7 kỳ</option><option value=15>15 kỳ</option><option value=30>30 kỳ</option><option value=60>60 kỳ</option><option value=90>90 kỳ</option><option value=180>180 kỳ</option><option value=l>30 kỳ theo dõi</option></select><button id=exportCSV>Xuất CSV</button></div>
 <div id=stats></div><select id=filter aria-label="Lọc lịch sử"><option value=all>Tất cả các kỳ</option><option value=gain>BS3 cứu thêm</option><option value=loss>BS3 làm mất</option><option value=diff>Khác kết quả</option></select>
 <p>Chọn ngày để xem chi tiết ở trên. Kết quả trong bảng chấm đủ 4D.</p>
 <table><thead><tr><th>Ngày</th><th>ĐB</th><th>Thay</th><th>Gốc</th><th>BS3</th></tr></thead><tbody id=hist></tbody></table>
@@ -146,6 +148,37 @@ function render(){
  view=rows.filter(r=>f==='all'||(f==='gain'?r.b&&!r.g:f==='loss'?r.g&&!r.b:r.g!==r.b))
  by('hist').innerHTML=view.map((r,i)=>'<tr data-i="'+i+'" class="'+(r.date===selected.date?'selected':'')+'"><td><button>'+day(r.date)+'</button></td><td>'+(r.db||'Chờ')+'</td><td>VT'+(r.vt+1)+' · '+change(r)+'</td><td>'+tag(r.g)+'</td><td>'+tag(r.b)+'</td></tr>').join('')||'<tr><td colspan=5>Chưa có kỳ phù hợp.</td></tr>'
 }
+
+// Independent retrospective comparisons. Same 5T formula as main CE view.
+function fiveHundred(r){
+ const end=draws.findIndex(x=>x[0]===r.source),p=draws[end];if(!p)return null;
+ const clean=a=>[...new Set(a)].sort(),base=clean(royalHund6(p)),past=[];
+ for(let i=end;i>0&&past.length<7;i--){const a=draws[i-1],b=draws[i];if(next(a[0])===b[0])past.push({base:clean(royalHund6(a)),actual:b[1][2]})}
+ if(past.length!==7)return null;
+ const rank=base.map((d,i)=>({d,i,hits:past.filter(a=>a.base[i]===a.actual).length})).sort((a,b)=>b.hits-a.hits||a.i-b.i);
+ const five=clean([...new Set([...rank.slice(0,4).map(v=>v.d),String((Number(p[18][2])+5)%10),...rank.map(v=>v.d)])].slice(0,5));
+ return five.length===5?five:null;
+}
+function extraRender(){
+ const mode=by('extraMode').value,rows=historyRows.filter(r=>r.db).slice(0,+by('extraRange').value);
+ const specs=mode==='nghin'?[['5N gốc','base'],['5N thay BS3','alt'],['7N mới','seven']]:mode==='tram'||mode==='3d'?[['6T gốc','hund'],['5T mới','hund5']]:[['5N + gốc T','base'],['BS3 + gốc T','alt'],['7N + gốc T','seven'],['7N + 5T','seven5']];
+ const records=rows.map(r=>({...r,hund5:fiveHundred(r)}));
+ const actual=r=>mode==='nghin'?r.db[1]:mode==='tram'?r.db[2]:r.db.slice(mode==='3d'?-3:-4);
+ function calc(r,k){
+   const t=r.tails.includes(r.db.slice(-2)),h=r.hund.includes(r.db[2]),d=r[k];
+   if(mode==='nghin'||mode==='tram')return d?{win:d.includes(actual(r)),label:d.join(' '),count:d.length}:null;
+   if(mode==='3d')return d?{win:t&&d.includes(r.db[2]),label:d.join(' '),count:d.length*r.tails.length}:null;
+   const n=k==='seven5'?r.seven:d,v=k==='seven5'?r.hund5:r.hund;
+   return n&&v?{win:t&&v.includes(r.db[2])&&n.includes(r.db[1]),label:n.join(' ')+' / '+v.join(' '),count:n.length*v.length*r.tails.length}:null;
+ }
+ by('extraNote').textContent='Hồi cứu đến '+(rows[0]?.date||'—')+' · '+rows.length+' kỳ. '+(mode==='nghin'?'Chỉ chấm chữ số hàng nghìn. 5N mới thay vị trí yếu bằng BS3; 7N bỏ VT3 và bổ sung BS1–3.':mode==='tram'?'Chỉ chấm hàng trăm; số chạm gốc thực tế có thể ít hơn 6.':'Chấm đủ '+mode.toUpperCase()+' với cùng TOP80 V1 độc lập; không phải dàn PA hay bản khóa.')+' Không đổi công thức.';
+ by('extraStats').innerHTML=specs.map(([name,k])=>{const a=records.map(r=>calc(r,k)).filter(Boolean),wins=a.filter(x=>x.win).length;return '<article><b>'+name+'</b><strong>'+wins+'/'+a.length+'</strong><small>'+(a.length?(100*wins/a.length).toFixed(1)+'% · TB '+(a.reduce((s,x)=>s+x.count,0)/a.length).toFixed(1)+' số':'Chưa đủ dữ liệu')+'</small></article>'}).join('');
+ by('extraCols').innerHTML='<tr><th>Ngày</th><th>'+ (mode==='nghin'?'Nghìn':mode==='tram'?'Trăm':mode.toUpperCase())+'</th>'+specs.map(([name])=>'<th>'+name+'</th>').join('')+'</tr>';
+ by('extraRows').innerHTML=records.map(r=>'<tr><td><button data-date="'+r.date+'">'+day(r.date)+'</button></td><td><b>'+actual(r)+'</b></td>'+specs.map(([,k])=>{const v=calc(r,k);return '<td>'+(v?tag(v.win)+'<small>'+v.label+(mode==='3d'||mode==='4d'?'<br>'+fmt(v.count)+'s':'')+'</small>':'—')+'</td>'}).join('')+'</tr>').join('');
+}
+by('extraMode').onchange=extraRender;by('extraRange').onchange=extraRender;
+by('extraRows').onclick=e=>{const b=e.target.closest('button[data-date]');if(b){const r=historyRows.find(x=>x.date===b.dataset.date);if(r){drawDetail(r);render();scrollTo(0,0)}}};
+
 function init(){
  try{
  let host=[]
@@ -158,7 +191,7 @@ function init(){
  by('datePick').replaceChildren(...historyRows.map(r=>new Option(day(r.date)+'/'+r.date.slice(0,4),r.date)))
  by('note').textContent='Dữ liệu đến '+day(latest.source)+'/'+latest.source.slice(0,4)+' · TOP80 độc lập'
  by('entryDate').value=latest.date;by('app').hidden=false
- drawDetail(logs.find(r=>r.date===latest.date)||latest);render()
+ const [requested,mode]=location.hash.slice(1).split('/'),initial=historyRows.find(r=>r.date===requested)||latest;drawDetail(logs.find(r=>r.date===initial.date)||initial);render();if(['nghin','tram','3d','4d'].includes(mode))by('extraMode').value=mode;extraRender();if(mode)by('extraHistory').scrollIntoView()
  }catch(e){by('note').textContent='Không thể tính. '+e.message;console.error(e)}
 }
 by('lock').onclick=()=>{
