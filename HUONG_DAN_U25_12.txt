@@ -1,0 +1,7 @@
+ROYAL U25.12 · CHỌN CỘT LỊCH SỬ PNG
+Chép 9 tệp ứng dụng trong ZIP vào thư mục royal và ghi đè cùng tên. Giữ xsmb.csv, dữ liệu đã khóa và bộ nhớ trình duyệt.
+Công cụ > Lịch sử tổng hợp > Lịch sử bản ghi > Xuất ảnh / CSV.
+Tích 2D, 3D, 4D theo nhu cầu; bấm nút Ảnh ... để mở SMART PNG. Ảnh chỉ hiện các cột được tích, tổng hợp WIN/MISS và số lượng theo cùng khoảng ngày, nguồn 2D và chế độ đối chiếu/bản khóa đang xem. Mặc định chọn cả ba; có thể bỏ tích. Không chọn gì thì nút bị vô hiệu.
+CSV toàn bộ giữ nguyên. Các chức năng xuất ảnh đối chứng và lịch sử mới U25.11 vẫn giữ nguyên.
+Kiểm thử trình duyệt: xuất riêng 2D / 3D / 4D, ghép 3D+4D và cả ba, vô hiệu khi bỏ hết, lưu PNG thành công.
+Không đổi công thức hoặc dữ liệu.
