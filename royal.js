@@ -14,7 +14,7 @@ source.addEventListener('change',()=>localStorage.setItem('royalCEsource',source
 let mode3=make('select');for(let k of royal3Modes)mode3.add(new Option(k,k));mode3.value=localStorage.getItem('royal3Mode')||royal3Modes[0];if(!mode3.value)mode3.value=royal3Modes[0];mode3.onchange=()=>{mode4.value=mode3.value===royal3New?royal4New:royal4Modes[0];saveCEModes();render()};let mode3Label=make('label','Chế độ 3D ');mode3Label.append(mode3);inputs.append(mode3Label);
 let mode4=make('select');for(let k of royal4Modes)mode4.add(new Option(k==='4D E thu gọn'?k+' (thử nghiệm)':k,k));mode4.value=localStorage.getItem('royal4Mode')||royal4Modes[0];if(!mode4.value)mode4.value=royal4Modes[0];if(mode4.value===royal4New||mode3.value===royal3New){mode3.value=royal3New;mode4.value=royal4New}function saveCEModes(){localStorage.setItem('royal3Mode',mode3.value);localStorage.setItem('royal4Mode',mode4.value)}mode4.onchange=()=>{mode3.value=mode4.value===royal4New?royal3New:royal3Modes[0];saveCEModes();render()};let modeLabel=make('label','Chế độ 4D ');modeLabel.append(mode4);inputs.append(modeLabel);const linkedPA=()=>/^PA1\.0[1-6]$/.test(source.value)?source.value:'PA1.01';
 const applyLinked=button('',()=>{
- const target=linkedPA();
+ const target=source.value;
  source.value=target;
  localStorage.setItem('royalCEsource',target);
  mode3.value=royal3New;mode4.value=royal4New;saveCEModes();
@@ -25,7 +25,7 @@ const applyLinked=button('',()=>{
  localStorage.setItem('royalHomeChoices',JSON.stringify(cs));
  render()
 });
-function updateLinkedLabel(){applyLinked.textContent='♛ '+linkedPA()+' · LIÊN THÔNG 6T / 5N'}
+function updateLinkedLabel(){applyLinked.textContent='♛ LIÊN THÔNG 3D–4D · '+source.value}
 source.addEventListener('change',updateLinkedLabel);updateLinkedLabel();
 applyLinked.style.cssText='width:100%;min-height:46px;font-weight:700;margin:8px 0;border-color:#d4b36b';const ceAdvancedTools=make('details');ceAdvancedTools.className='ce-advanced-tools';ceAdvancedTools.append(make('summary','Công cụ nâng cao'));ceAdvancedTools.append(mode3Label,modeLabel,applyLinked);const ceRefSlot=make('div');ceRefSlot.className='ce-ref-slot';const ceAuditSlot=make('div');ceAuditSlot.id='ce-audit-slot';// U24.30: filter thousands digits by target day and mode; do not modify pure historical formulas.
 const fourSelectionKey='royal4DHeadSelection2430';
@@ -61,9 +61,9 @@ function selectedCEDigits(r,raw){
  const date=next(r[0]),saved=ceDigits[date]||{},hundSix=cleanDigits(raw[royal3New]),trial=royalHundredTrial(r),hundFive=trial&&trial.base.join('')===hundSix.join('')?trial.five:null,hundMode=saved.hundMode==='5'?'5':'6',hundDefault=hundMode==='5'?(hundFive||[]):hundSix,five=cleanDigits((raw[royal4New]||[]).map(n=>n[0])),candidate=window.royalSevenRecord?.(date);
  const fresh=candidate?.source===r[0]&&cleanDigits(candidate.base).join('')===five.join('')&&cleanDigits(candidate.seven).length===7?candidate:null;
  const safeSaved=saved.sevenSource===r.join('|')&&cleanDigits(saved.sevenDefault).length===7?cleanDigits(saved.sevenDefault):null;
- const seven=fresh?cleanDigits(fresh.seven):safeSaved,thouMode=saved.thouMode==='7'?'7':'5',thouDefault=thouMode==='7'?(seven||[]):five;
+ const seven=fresh?cleanDigits(fresh.seven):safeSaved,alt=fresh&&cleanDigits(fresh.alt).length===5?cleanDigits(fresh.alt):saved.bsSource===r.join('|')&&cleanDigits(saved.bsDefault).length===5?cleanDigits(saved.bsDefault):null,thouMode=['7','bs3'].includes(saved.thouMode)?saved.thouMode:'5',thouDefault=thouMode==='7'?(seven||[]):thouMode==='bs3'?(alt||[]):five;
  const oldDrop=window.royalFourDropped(r,royal4New);
- return {hund:hundMode==='5'&&!hundFive?[]:Array.isArray(saved.hund)?cleanDigits(saved.hund):hundDefault,hundMode,hundSix,hundFive,hundSupplement:trial?.supplement,hundFour:trial?.four||[],thou:thouMode==='7'&&!seven?[]:Array.isArray(saved.thou)?cleanDigits(saved.thou):thouDefault.filter(n=>!oldDrop.includes(n)),hundDefault,thouDefault,five,seven,thouMode,sevenExtra:fresh?.extra||seven?.filter(n=>!five.includes(n))||[]};
+ return {hund:hundMode==='5'&&!hundFive?[]:Array.isArray(saved.hund)?cleanDigits(saved.hund):hundDefault,hundMode,hundSix,hundFive,hundSupplement:trial?.supplement,hundFour:trial?.four||[],thou:(thouMode==='7'&&!seven||thouMode==='bs3'&&!alt)?[]:Array.isArray(saved.thou)?cleanDigits(saved.thou):thouDefault.filter(n=>!oldDrop.includes(n)),hundDefault,thouDefault,five,seven,alt,thouMode,sevenExtra:fresh?.extra||seven?.filter(n=>!five.includes(n))||[]};
 }
 window.royalCESelectHeads=(r,raw)=>{const d=selectedCEDigits(r,raw);return {...raw,[royal3New]:d.hund,[royal4New]:cross(d.thou,d.hund)}};
 function saveCEDigits(r,key,values){
@@ -95,25 +95,25 @@ function openHundredHistory(r){
  sel.onchange=paint;dlg.append(header,sel,body);document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove());paint();dlg.showModal()
 }
 function selectThouMode(r,mode){
- const date=next(r[0]),v=selectedCEDigits(r,ceFormulaHeads(r));if(mode==='7'&&!v.seven)return;
+ const date=next(r[0]),v=selectedCEDigits(r,ceFormulaHeads(r));if(mode==='7'&&!v.seven||mode==='bs3'&&!v.alt)return;
  const saved={...(ceDigits[date]||{}),thouMode:mode};delete saved.thou;
- if(mode==='7'){saved.sevenSource=r.join('|');saved.sevenDefault=v.seven.slice()}
+ if(mode==='7'){saved.sevenSource=r.join('|');saved.sevenDefault=v.seven.slice()}if(mode==='bs3'){saved.bsSource=r.join('|');saved.bsDefault=v.alt.slice()}
  ceDigits[date]=saved;saveFourSelection(r,royal4New,[]);try{localStorage.setItem(ceDigitsKey,JSON.stringify(ceDigits))}catch{}
  refreshCEDigits();
 }
-window.addEventListener('royal-seven-ready',()=>{const r=rows[+el('day').value];if(r&&(ceDigits[next(r[0])]?.thouMode==='7'||!ce.hidden))refreshCEDigits()});
+window.addEventListener('royal-seven-ready',()=>{const r=rows[+el('day').value];if(r&&(['7','bs3'].includes(ceDigits[next(r[0])]?.thouMode)||!ce.hidden))refreshCEDigits()});
 function openSevenHistory(r){
- const dlg=make('dialog');dlg.className='v59dialog';const header=make('div');header.className='four-history-header';header.append(make('h3','Lịch sử hàng nghìn · 5N / 7N'),button('Đóng',()=>dlg.close()));
+ const dlg=make('dialog');dlg.className='v59dialog';const header=make('div');header.className='four-history-header';header.append(make('h3','Lịch sử hàng nghìn · 5N / BS3 / 7N'),button('Đóng',()=>dlg.close()));
  const sel=make('select'),body=make('div');for(const n of [7,15,30,60,90,180])sel.add(new Option(n+' kỳ',n));sel.value='30';
  function paint(){
-  const raw=(window.royalSevenHistory?.()||[]).filter(x=>x.date<=r[0]&&/^\d{5}$/.test(x.db||'')&&x.base?.length===5&&x.seven?.length===7).slice(-Number(sel.value)),w5=raw.filter(x=>x.base.includes(x.db[1])).length,w7=raw.filter(x=>x.seven.includes(x.db[1])).length;
+  const raw=(window.royalSevenHistory?.()||[]).filter(x=>x.date<=r[0]&&/^\d{5}$/.test(x.db||'')&&x.base?.length===5&&x.seven?.length===7).slice(-Number(sel.value)),w5=raw.filter(x=>x.base.includes(x.db[1])).length,w7=raw.filter(x=>x.seven.includes(x.db[1])).length,altRows=raw.filter(x=>x.alt?.length===5),wb=altRows.filter(x=>x.alt.includes(x.db[1])).length;
   const label=(w)=>w+'/'+raw.length+' · '+(raw.length?(100*w/raw.length).toFixed(1)+'%':'—');
-  const cards=make('div');cards.className='royal-history-cards';for(const [t,w] of [['5N gốc',w5],['7N · bỏ VT3 + 3BS',w7]]){const a=make('div');a.append(make('small',t),make('strong',label(w)));cards.append(a)}
+  const cards=make('div');cards.className='royal-history-cards';for(const [t,w] of [['5N gốc',w5],['BS3',wb],['7N mới',w7]]){const a=make('div');a.append(make('small',t),make('strong',t==='BS3'?wb+'/'+altRows.length+' · '+(altRows.length?(100*wb/altRows.length).toFixed(1)+'%':'—'):label(w)));cards.append(a)}
   body.replaceChildren(cards,make('small','Hồi cứu theo dữ liệu trước mỗi kỳ · chỉ chấm hàng nghìn. Thiếu '+Math.max(0,+sel.value-raw.length)+' kỳ.'));
-  const table=make('table');table.className='hist35 seven-history-table';const h=make('tr');for(const t of ['Ngày','Nghìn ĐB','5N','7N'])h.append(make('th',t));table.append(h);
+  const table=make('table');table.className='hist35 seven-history-table';const h=make('tr');for(const t of ['Ngày','Nghìn ĐB','5N','BS3','7N'])h.append(make('th',t));table.append(h);
   for(const x of raw.slice().reverse()){
    const tr=make('tr');tr.append(make('td',x.date.slice(8)+'/'+x.date.slice(5,7)),make('td',x.db[1]));
-   for(const a of [x.base,x.seven]){const hit=a.includes(x.db[1]),td=make('td');td.append(make('div',a.join(' ')),make('small',hit?'WIN':'MISS'));td.className=hit?'win':'miss';tr.append(td)}table.append(tr)
+   for(const a of [x.base,x.alt,x.seven]){const hit=Array.isArray(a)?a.includes(x.db[1]):null,td=make('td');td.append(make('div',a?.join(' ')||'—'),make('small',hit===null?'CHỜ':hit?'WIN':'MISS'));td.className=hit===null?'pending':hit?'win':'miss';tr.append(td)}table.append(tr)
   }body.append(table)
  }
  sel.onchange=paint;dlg.append(header,sel,body);document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove());paint();dlg.showModal();
@@ -124,17 +124,17 @@ function refreshCEDigits(){
  if(sel&&(old===royal3New||old===royal4New)){if(![...sel.options].some(o=>o.value===old))sel.add(new Option(capLabel(old),old));sel.value=old;sel.onchange?.()}
 }
 function fourControl(r){
- if(mode4.value!==royal4New||mode3.value!==royal3New)return legacyFourControl(r);
+ if(mode4.value!==royal4New||mode3.value!==royal3New){const out=legacyFourControl(r);out.prepend(button('Liên thông 3D–4D',()=>{mode3.value=royal3New;mode4.value=royal4New;saveCEModes();render()}));return out;}
  const out=make('div');out.className='royal-four-control royal-digit-card';
  const raw=ceFormulaHeads(r),d=selectedCEDigits(r,raw),target=next(r[0]);
  function addRow(key,title,selected,defaults){
   const heading=make('div');heading.className='digit-row-title';
-  const reset=button(key==='thou'&&d.thouMode==='7'?'Về 7N':key==='hund'&&d.hundMode==='5'?'Về 5T':'Về gốc',()=>{resetCEDigits(r,key);refreshCEDigits()});reset.type='button';
+  const reset=button(key==='thou'&&d.thouMode==='bs3'?'Về BS3':key==='thou'&&d.thouMode==='7'?'Về 7N':key==='hund'&&d.hundMode==='5'?'Về 5T':'Về gốc',()=>{resetCEDigits(r,key);refreshCEDigits()});reset.type='button';
   const same=selected.length===defaults.length&&selected.every(n=>defaults.includes(n));reset.disabled=same;
   const name=make('strong',title),count=make('span',selected.length+'/10');count.className='digit-row-count';count.setAttribute('aria-label','Đã chọn '+selected.length+' trên 10 số');
   heading.append(name,count,reset);
   const original=make('div');original.className='digit-original-row';
-  const originalLabel=make('span',(key==='thou'&&d.thouMode==='7'?'7N · ':key==='hund'&&d.hundMode==='5'?'5T · ':'Gốc · ')+defaults.length+' số:');originalLabel.className='digit-original-label';
+  const originalLabel=make('span',(key==='thou'&&d.thouMode==='bs3'?'BS3 · ':key==='thou'&&d.thouMode==='7'?'7N · ':key==='hund'&&d.hundMode==='5'?'5T · ':'Gốc · ')+defaults.length+' số:');originalLabel.className='digit-original-label';
   const originalDigits=make('strong',defaults.join(' ')||'—');originalDigits.className='digit-original-values';
   original.append(originalLabel,originalDigits);
   const grid=make('div');grid.className='digit-row-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label',title);
@@ -152,13 +152,13 @@ function fourControl(r){
  chooseHund.append(button('Lịch sử 5T/6T',()=>openHundredHistory(r)));out.append(chooseHund);
  if(d.hundMode==='5')out.append(make('small',d.hundFive?'4T ưu tiên: '+d.hundFour.join(' ')+' · Bóng G5.4.3: '+d.hundSupplement:'Chờ đủ lịch sử 7 kỳ / nguồn 5T.'));
  addRow('hund','Hàng trăm · 3D/4D',d.hund,d.hundDefault);
- const choose=make('div');choose.className='royal-seven-choice';
- for(const [mode,label] of [['5','5N gốc'],['7','7N mới']]){let b=button(label,()=>selectThouMode(r,mode));b.type='button';b.classList.toggle('active',d.thouMode===mode);b.setAttribute('aria-pressed',String(d.thouMode===mode));b.disabled=mode==='7'&&!d.seven;choose.append(b)}
- choose.append(button('Lịch sử 5N/7N',()=>openSevenHistory(r)));out.append(choose);
+ const choose=make('div');choose.className='royal-seven-choice royal-thousand-choice';
+ for(const [mode,label] of [['5','5N gốc'],['bs3','BS3'],['7','7N mới']]){let b=button(label,()=>selectThouMode(r,mode));b.type='button';b.classList.toggle('active',d.thouMode===mode);b.setAttribute('aria-pressed',String(d.thouMode===mode));b.disabled=mode==='7'&&!d.seven||mode==='bs3'&&!d.alt;choose.append(b)}
+ const histBtn=button('Lịch sử 5N / BS3 / 7N',()=>openSevenHistory(r));histBtn.style.gridColumn='1/-1';choose.append(histBtn);out.append(choose);
  if(d.thouMode==='7')out.append(make('small',d.seven?'5N: '+d.five.join(' ')+' · Bỏ VT3: '+d.five[2]+' · BS: '+d.sevenExtra.join(' '):'Chờ nguồn 7N; chưa ghép 4D.'));
  addRow('thou','Hàng nghìn · 4D',d.thou,d.thouDefault);
  let base=window.royalExportBase?.length||0;
- out.append(make('small',target+' · '+base+' × '+d.hund.length+' = '+(base*d.hund.length)+' số 3D · × '+d.thou.length+' = '+(base*d.hund.length*d.thou.length)+' số 4D'));
+ out.append(make('small','4D = Hàng nghìn × Dàn 3D'),make('small',target+' · '+base+' × '+d.hund.length+' = '+(base*d.hund.length)+' số 3D · × '+d.thou.length+' = '+(base*d.hund.length*d.thou.length)+' số 4D'));
  if(!d.hund.length||!d.thou.length)out.append(make('small','Dàn trống ở phần chưa chọn; chọn số hoặc Về gốc.'));
  const ref=make('details');ref.className='digit-reference';
  const heads=royalFourTwoHeads(r);
@@ -1054,7 +1054,7 @@ function flushHistory(){let root=el('history');if(historyPending&&root&&historyV
 document.addEventListener('toggle',flushHistory,true);
 window.addEventListener('royal-tab-change',flushHistory);
 document.addEventListener('click',()=>{if(historyPending)queueMicrotask(flushHistory)});
-window.royalOpenLinkedHistory=()=>{if(/^(PA1\.0[1-6]|F(?:[5-9]|10)|TOP\d+)$/.test(source.value)){historySource=source.value;historyModeChoice=mode4.value===royal4New;historyPage=0}tab=5;showTab();if(historyTool.hidden){const b=[...tools.querySelectorAll('.r13-tools button')].find(x=>x.textContent.includes('LỊCH SỬ TỔNG HỢP'));b?.click();historyTool.hidden=false}historyTool.open=true;if(hist.tagName==='DETAILS')hist.open=true;history58(rows[+el('day').value]);historyTool.scrollIntoView({block:'start'})};
+window.royalOpenLinkedHistory=()=>{if(/^(PA1\.0[1-6]|F(?:[5-9]|10)|TOP\d+|Nhập tay)$/.test(source.value)){historySource=source.value==='Nhập tay'?'Dàn nhập tay':source.value;historyModeChoice=mode4.value===royal4New;historyPage=0}const r=rows[+el('day').value];if(r&&mode4.value===royal4New){const d=selectedCEDigits(r,ceFormulaHeads(r));royalHistoryImage3=d.hundMode==='5'?'5t':'6t';royalHistoryImage4=d.thouMode==='7'?'7n':d.thouMode==='bs3'?'bs3':'5n'}tab=5;showTab();if(historyTool.hidden){const b=[...tools.querySelectorAll('.r13-tools button')].find(x=>x.textContent.includes('LỊCH SỬ TỔNG HỢP'));b?.click();historyTool.hidden=false}historyTool.open=true;if(hist.tagName==='DETAILS')hist.open=true;history58(rows[+el('day').value]);historyTool.scrollIntoView({block:'start'})};
 function royalHistoryBase(p,src,choices,date){if(!p)return null;if(src==='Dàn nhập tay')return choices[date]?.manual?.match(/\b\d{2}\b/g)||null;if(src.startsWith('TOP'))return royalTopFor(p,+src.slice(3));if(src.startsWith('PA1.')){let idx=[0,1,3,4,5,6][+src.slice(4)-1];return idx===undefined?null:royalPAHistoryNums(p,idx,true)}let key=royal2DASourceKeys[+src.slice(1)];return key?sets(p)[key]||null:null}
 function royalHistoryLocked(r,m3,m4,locks,oldRecords){let x=locks[r[0]],legacy=oldRecords.get(r[0]);const validLock=o=>o&&Number.isFinite(Date.parse(o.savedAt))&&Date.parse(o.savedAt)<Date.parse(r[0]+'T18:15:00+07:00');if(!validLock(x))x=validLock(legacy)?legacy:null;let v=x?.sets||{},l3=Array.isArray(v[m3])&&v[m3].length?v[m3]:null,l4=Array.isArray(v[m4])&&v[m4].length?v[m4]:null,l2=x&&Array.isArray(x.tails)?x.tails:l3||l4?uniq((l3||l4).map(n=>n.slice(-2))):null,lockLists={2:l2,3:l3,4:l4},counts=[2,3,4].map(n=>lockLists[n]?.length??null),st=[2,3,4].map(n=>Array.isArray(lockLists[n])?lockLists[n].includes(r[1].slice(-n)):null),adaptive=m4===royal4New&&l4&&x?.adaptive?.ready?x.adaptive:null;return {lockLists,counts,st,adaptive,h3:l3?uniq(l3.map(n=>n[0])):[],h4:l4?uniq(l4.map(n=>n.slice(0,2))):[],locked:!!x,source:x?.source||'—',savedAt:x?.savedAt||'',reason:!x?'Chưa có bản khóa':!l3||!l4?'Bản khóa chưa có đủ công thức này':st[2]?'Trúng 4D':!st[0]?'Trượt 2D':!st[1]?'Trượt 3D':'Trượt 4D'}}
 function royalLayerDiagnostic(z){
@@ -1118,26 +1118,26 @@ function royalDigitHistoryPanel(target,all,sourceName,tailFor,existing=null){
  d.royalExportDigitHistory=mode=>{d.open=true;control.value=mode;page=0;paint();out.querySelector('.royal-digit-export')?.click()};
  return d;
 }
-window.addEventListener('royal-seven-ready',()=>document.querySelectorAll('.royal-digit-history-native').forEach(d=>d.royalRefreshDigitHistory?.()));
+window.addEventListener('royal-seven-ready',()=>{const root=el('history');if(historyKind==='calc'&&/^(bs3|7n)/.test(royalHistoryImage4)&&root&&historyVisible(root)){const r=rows[+el('day').value];if(r)history58(r)}else document.querySelectorAll('.royal-digit-history-native').forEach(d=>d.royalRefreshDigitHistory?.())});
 window.royalNativePrefixHistory=(end,limit)=>{
  const all=royalAdaptiveRows(),target=all.filter(r=>r[0]<=end).reverse().slice(0,limit||Infinity),src=source.value;
  let choices={};try{choices=JSON.parse(localStorage.getItem('royalHomeChoices')||'{}')}catch{}
  return royalDigitHistoryPanel(target,all,royalJointSourceLabel(src),(p,r)=>{const a=royalHistoryBase(p,src,choices,r[0]);return Array.isArray(a)?royalCETails(a,p,royal4New):null});
 };
 let royalHistoryImageDigits=[2,3,4],royalHistoryImage3='current',royalHistoryImage4='current';
-// History-export only: compute the requested formula against the same filtered tails.
+// Shared retrospective evaluator: table, diagnostics and exports use the same row.
 // Never overwrite the records or silently substitute missing BS3/7N history.
-function royalHistoryImageVariant(data,all,choice3,choice4,digits){
- const use3=digits.includes(3)&&choice3!=='current',use4=digits.includes(4)&&choice4!=='current';
- if(!use3&&!use4)return data;
+function royalHistoryVariantEvaluator(all,choice3,choice4){
+ const use3=choice3!=='current',use4=choice4!=='current';
+ if(!use3&&!use4)return z=>z;
  const cursor=royalAdaptiveCursor(all),sevenByDate=new Map((window.royalSevenHistory?.()||[]).map(x=>[x.date,x]));
- return data.map(z=>{
-  const st=z.st.slice(),counts=z.counts.slice(),p=z.p,r=z.r;
-  if(!p||!Array.isArray(z.base)){if(use3){st[1]=counts[1]=null}if(use4){st[2]=counts[2]=null}return {...z,st,counts}}
-  const h6=cleanDigits(royalHund6(p)),need5=(use3&&choice3==='5t')||(use4&&choice4.endsWith('5t')),h5=need5?royalHundredTrial(p,all)?.five:null,tail=z.base.includes(r[1].slice(-2));
+ return z=>{
+  const st=z.st.slice(),counts=z.counts.slice(),p=z.p,r=z.r;let h3=z.h3,h4=z.h4;
+  if(!p||!Array.isArray(z.base)){if(use3){st[1]=counts[1]=null;h3=[]}if(use4){st[2]=counts[2]=null;h4=[]}return {...z,st,counts,h3,h4}}
+  const h6=cleanDigits(royalHund6(p)),need5=use3&&choice3==='5t',h5=need5?royalHundredTrial(p,all)?.five:null,tail=z.base.includes(r[1].slice(-2));
   if(use3){
    const h=choice3==='ce'?royalCEHeadMapOld(p)[royal3Modes[0]]:choice3==='6t'?h6:h5;
-   counts[1]=h?.length?z.base.length*h.length:null;st[1]=counts[1]===null?null:tail&&h.includes(r[1][2]);
+   h3=h||[];counts[1]=h?.length?z.base.length*h.length:null;st[1]=counts[1]===null?null:tail&&h.includes(r[1][2]);
   }
   if(use4){
    let pairs=null;
@@ -1145,13 +1145,13 @@ function royalHistoryImageVariant(data,all,choice3,choice4,digits){
    else {
     const ad=z.adaptive||cursor(p),base=ad.ready?cleanDigits(ad.heads):null,record=sevenByDate.get(r[0]),match=record&&record.source===p[0]&&base&&cleanDigits(record.base).join('')===base.join('');
     const n=choice4.startsWith('bs3')?(match?cleanDigits(record.alt):null):choice4.startsWith('7n')?(match?cleanDigits(record.seven):null):base;
-    const h=choice4.endsWith('5t')?h5:h6;
+    const h=h3;
     if(n?.length&&h?.length)pairs=cross(n,h);
    }
-   counts[2]=pairs?.length?z.base.length*pairs.length:null;st[2]=counts[2]===null?null:tail&&pairs.includes(r[1].slice(-4,-2));
+   h4=pairs||[];counts[2]=pairs?.length?z.base.length*pairs.length:null;st[2]=counts[2]===null?null:tail&&pairs.includes(r[1].slice(-4,-2));
   }
-  return {...z,st,counts};
- });
+  return {...z,st,counts,h3,h4};
+ };
 }
 
 function history58(latest){const root=el('history'),serial=++historySerial;if(!root||!latest)return;if(!historyVisible(root)){historyPending=latest;return}historyPending=null;root.replaceChildren();root.classList.add('royal-history-compact');for(let p=root.parentElement;p&&p.id!=='panel-tools'&&p!==document.body;p=p.parentElement)p.classList.add('royal-history-shell');
@@ -1164,7 +1164,7 @@ function history58(latest){const root=el('history'),serial=++historySerial;if(!r
  const setRange=n=>{range58=n;historyPage=0;history58(latest)};
  // Compact two-row controls; retain all original choices and custom date range.
  const modes=make('div');modes.className='rh-mode-grid';
- for(const [label,v] of [['HỢP C+E',false],['LIÊN THÔNG 6T/5N',true]]){const b=button(label,()=>{if(kind==='calc')historySource=src;historyModeChoice=v;historyPage=0;history58(latest)});b.setAttribute('aria-pressed',String(v===linked));modes.append(b)}
+ for(const [label,v] of [['HỢP C+E',false],['LIÊN THÔNG 3D–4D',true]]){const b=button(label,()=>{if(kind==='calc'){historySource=src;royalHistoryImage3=royalHistoryImage4='current'}historyModeChoice=v;historyPage=0;history58(latest)});b.setAttribute('aria-pressed',String(v===linked));modes.append(b)}
  for(const [label,v] of [['Đối chiếu công thức','calc'],['Bản đã khóa','lock']]){const b=button(label,()=>{historyKind=v;historyPage=0;history58(latest)});b.setAttribute('aria-pressed',String(v===kind));modes.append(b)}
  root.append(modes);
  const settings=make('div');settings.className='rh-filter-grid';
@@ -1179,7 +1179,22 @@ function history58(latest){const root=el('history'),serial=++historySerial;if(!r
   select.onchange=()=>{historySource=select.value;historyPage=0;history58(latest)};
   const label=make('label','Nguồn 2D');label.append(select);settings.append(label);
  }
+ const choices3=[['6t','6T gốc'],['5t','5T mới']],choices4=[['5n','5N gốc'],['bs3','BS3'],['7n','7N mới']];
+ const c3=kind==='lock'||!linked?'current':royalHistoryImage3==='5t'?'5t':'6t',c4=kind==='lock'||!linked?'current':['bs3','7n'].includes(royalHistoryImage4)?royalHistoryImage4:'5n';
+ const short3={current:linked?'Liên thông (bản gốc/khóa)':'Hợp C+E','6t':'6T gốc','5t':'5T mới'};
+ const short4={current:linked?'Liên thông (bản gốc/khóa)':'Hợp C+E','5n':'5N + '+(c3==='5t'?'5T':'6T'),'bs3':'BS3 + '+(c3==='5t'?'5T':'6T'),'7n':'7N + '+(c3==='5t'?'5T':'6T')};
+ const l3=c3==='current'?m3:'3D '+short3[c3],l4=c4==='current'?m4:'4D '+short4[c4],names={2:'2D',3:'3D · '+short3[c3],4:'4D · '+short4[c4]};
+ if(kind==='calc'&&linked){
+  for(const [n,opts,initial] of [[3,choices3,c3],[4,choices4,c4]]){
+   const label=make('label',n===3?'3D · Hàng trăm':'4D · Hàng nghìn'),sel=make('select');sel.setAttribute('aria-label','Công thức '+n+'D lịch sử');
+   for(const [v,t] of opts)sel.add(new Option(t,v));sel.value=initial;
+   sel.onchange=()=>{if(n===3)royalHistoryImage3=sel.value;else royalHistoryImage4=sel.value;historyPage=0;history58(latest)};
+   label.append(sel);settings.append(label);
+  }
+ }
  root.append(settings);
+ if(kind==='lock')root.append(make('small','Đối chiếu dàn đã lưu · không thay công thức.'));else if(linked)root.append(make('small','4D dùng chung hàng trăm của 3D.'));
+
  const dates=make('div');dates.className='rh-custom-dates';dates.hidden=range58!==-3;
  const fields=make('div');fields.className='royal-history-dates';let f=make('input'),till=make('input');f.type=till.type='date';f.min=till.min=available[0]?.[0]||'';f.max=till.max=latest[0];f.value=range58===-3?historyFrom:target.at(-1)?.[0]||'';till.value=range58===-3?historyTo:target[0]?.[0]||latest[0];
  for(const [label,field] of [['Từ ngày',f],['Đến ngày',till]]){const l=make('label',label);l.append(field);fields.append(l)}
@@ -1199,43 +1214,36 @@ function history58(latest){const root=el('history'),serial=++historySerial;if(!r
  exportGroup.className='rh-compact-group';exportGroup.append(make('summary','Xuất ảnh / CSV'),actions);
  root.append(stats,extra,analysisGroup,exportGroup,pageHost);
  const data=[],pageSize=30,adaptiveCursor=linked?royalAdaptiveCursor(all):null;let i=0;
- function getRow(r){const p=byTarget.get(r[0]),z=kind==='lock'?{r,p,...royalHistoryLocked(r,m3,m4,locks,oldRecords)}:{r,p,source:src,...royalHistoryEvaluate(p,r,royalHistoryBase(p,src,choices,r[0]),m3,m4,all,p&&adaptiveCursor?adaptiveCursor(p):null)};z.layers=royalLayerDiagnostic(z);if(historyChamEnabled)z.cham=royalChamNDHistory(p,r,z,4);if(historyCham3Enabled)z.cham3=royalChamNDHistory(p,r,z,3);return z}
+ const variant=kind==='calc'?royalHistoryVariantEvaluator(all,c3,c4):z=>z;
+ const thousands=z=>z.counts[2]===null?[]:uniq((z.h4||[]).map(n=>n[0]));
+ function getRow(r){const p=byTarget.get(r[0]);let z=kind==='lock'?{r,p,...royalHistoryLocked(r,m3,m4,locks,oldRecords)}:{r,p,source:src,...royalHistoryEvaluate(p,r,royalHistoryBase(p,src,choices,r[0]),m3,m4,all,p&&adaptiveCursor?adaptiveCursor(p):null)};z=variant(z);z.layers=royalLayerDiagnostic(z);if(kind==='calc'&&(c3!=='current'||c4!=='current'))z.reason=z.layers.fail4;if(historyChamEnabled)z.cham=royalChamNDHistory(p,r,z,4);if(historyCham3Enabled)z.cham3=royalChamNDHistory(p,r,z,3);return z}
  const state=v=>v===null?'—':v?'TRÚNG':'TRƯỢT',cls=v=>v===null?'pending':v?'win':'miss';
  const quote=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
- function csvExport(){const names=['Ngày','Nguồn','Loại','ĐB','2D','Số lượng 2D','KQ 2D','3D','Số lượng 3D','KQ 3D','Chạm trăm','Chạm nghìn','KQ nghìn','4D','Số lượng 4D','KQ 4D','Kỳ nguồn','Nguyên nhân','Giờ khóa','Dàn 2D','Cặp đầu 4D','Dàn 3D đã khóa','Dàn 4D đã khóa','Chạm 4D ngày trước','Chạm trùng KQ 4D','Số 4D sau lọc','KQ 4D sau lọc','WIN 4D bị loại','Chạm 3D ngày trước','Chạm trùng KQ 3D','Số 3D sau lọc','KQ 3D sau lọc','WIN 3D bị loại','Lỗi 3D','Lỗi 4D','Đuôi 4D','Hàng trăm 3D','Hàng trăm 4D','Hàng nghìn 4D','Cặp đầu 4D đúng'];let content=[names,...data.map(z=>[z.r[0],z.source,kind==='lock'?'Bản khóa':'Đối chiếu',z.r[1],z.r[1].slice(-2),z.counts[0],state(z.st[0]),z.r[1].slice(-3),z.counts[1],state(z.st[1]),z.h3?.join(' ')||'',z.adaptive?.heads?.join(' ')||'',z.adaptive?.ready?state(z.adaptive.heads.includes(z.r[1][1])):'—',z.r[1].slice(-4),z.counts[2],state(z.st[2]),z.adaptive?.periods??'',z.reason,z.savedAt||'',royalHistoryList(z,2)?.join(' ')||'',z.h4?.join(' ')||'',z.lockLists?.[3]?.join(' ')||'',z.lockLists?.[4]?.join(' ')||'',z.cham?.chams?.join(' ')||'',z.cham?.shared?.join(' ')||'',z.cham?.after??'',state(z.cham?.winAfter??null),z.cham?.lost===true?'Có':z.cham?.lost===false?'Không':'—',z.cham3?.chams?.join(' ')||'',z.cham3?.shared?.join(' ')||'',z.cham3?.after??'',state(z.cham3?.winAfter??null),z.cham3?.lost===true?'Có':z.cham3?.lost===false?'Không':'—',z.layers.fail3,z.layers.fail4,state(z.layers.two),state(z.layers.hundred),state(z.layers.hundred4??null),state(z.layers.thousand),state(z.layers.pair)])].map(row=>row.map(quote).join(',')).join('\r\n');let u=URL.createObjectURL(new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}));download(u,'ROYAL_LICH_SU_'+(linked?'6T_5N':'CE')+'_'+(data[0]?.r[0]||latest[0])+'.csv');setTimeout(()=>URL.revokeObjectURL(u),60000)}
+ function csvExport(){const names=['Ngày','Nguồn','Loại','ĐB','2D','Số lượng 2D','KQ 2D','3D','Số lượng 3D','KQ 3D','Chạm trăm','Chạm nghìn','KQ nghìn','4D','Số lượng 4D','KQ 4D','Kỳ nguồn','Nguyên nhân','Giờ khóa','Dàn 2D','Cặp đầu 4D','Dàn 3D đã khóa','Dàn 4D đã khóa','Chạm 4D ngày trước','Chạm trùng KQ 4D','Số 4D sau lọc','KQ 4D sau lọc','WIN 4D bị loại','Chạm 3D ngày trước','Chạm trùng KQ 3D','Số 3D sau lọc','KQ 3D sau lọc','WIN 3D bị loại','Lỗi 3D','Lỗi 4D','Đuôi 4D','Hàng trăm 3D','Hàng trăm 4D','Hàng nghìn 4D','Cặp đầu 4D đúng','Công thức 3D','Công thức 4D'];let content=[names,...data.map(z=>[z.r[0],z.source,kind==='lock'?'Bản khóa':'Đối chiếu',z.r[1],z.r[1].slice(-2),z.counts[0],state(z.st[0]),z.r[1].slice(-3),z.counts[1],state(z.st[1]),z.h3?.join(' ')||'',thousands(z).join(' '),state(z.layers.thousand),z.r[1].slice(-4),z.counts[2],state(z.st[2]),z.adaptive?.periods??'',z.reason,z.savedAt||'',royalHistoryList(z,2)?.join(' ')||'',z.h4?.join(' ')||'',z.lockLists?.[3]?.join(' ')||'',z.lockLists?.[4]?.join(' ')||'',z.cham?.chams?.join(' ')||'',z.cham?.shared?.join(' ')||'',z.cham?.after??'',state(z.cham?.winAfter??null),z.cham?.lost===true?'Có':z.cham?.lost===false?'Không':'—',z.cham3?.chams?.join(' ')||'',z.cham3?.shared?.join(' ')||'',z.cham3?.after??'',state(z.cham3?.winAfter??null),z.cham3?.lost===true?'Có':z.cham3?.lost===false?'Không':'—',z.layers.fail3,z.layers.fail4,state(z.layers.two),state(z.layers.hundred),state(z.layers.hundred4??null),state(z.layers.thousand),state(z.layers.pair),short3[c3],short4[c4]])].map(row=>row.map(quote).join(',')).join('\r\n');let u=URL.createObjectURL(new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}));download(u,'ROYAL_LICH_SU_'+(linked?'6T_5N':'CE')+'_'+(data[0]?.r[0]||latest[0])+'.csv');setTimeout(()=>URL.revokeObjectURL(u),60000)}
  function page(){pageHost.replaceChildren();let pages=Math.max(1,Math.ceil(data.length/pageSize));historyPage=Math.max(0,Math.min(historyPage,pages-1));let nav=make('div');nav.className='royal-history-actions rh-pager';let prev=button('‹ Trước',()=>{historyPage--;page()}),nextBtn=button('Sau ›',()=>{historyPage++;page()});prev.disabled=historyPage===0;nextBtn.disabled=historyPage===pages-1;nav.append(prev,make('b',(historyPage+1)+' / '+pages),nextBtn);pageHost.append(nav);
   let list=data.slice(historyPage*pageSize,(historyPage+1)*pageSize),t=make('table');t.className='hist35 royal-history-table';t.innerHTML='<thead><tr><th>Ngày</th><th>2D</th><th>3D</th><th>4D</th></tr></thead>';
   for(let z of list){let tr=make('tr');tr.dataset.historyRow='1';let day=make('td'),d=button(z.r[0].slice(8)+'/'+z.r[0].slice(5,7),()=>toggle());d.style.cssText='padding:7px 3px;margin:0;min-height:40px;width:100%';day.append(d);if(kind==='lock')day.append(make('small',z.locked?'Đã khóa':'Chưa khóa'));tr.append(day);
    for(let [j,n] of [2,3,4].entries()){let cell=make('td');cell.className=cls(z.st[j]);cell.append(make('strong',z.r[1].slice(-n)),make('small',state(z.st[j])+' · '+(z.counts[j]===null?'—':z.counts[j]+'s')));let c=j===1?z.cham3:j===2?z.cham:null;if(c&&c.after!==null){let tag=make('small','Lọc: '+c.after+'s · '+(c.lost?'MẤT WIN':state(c.winAfter)));tag.className='cham4d-row '+cls(c.winAfter);cell.append(tag)}tr.append(cell)}
-   let detail=make('tr'),td=make('td');detail.hidden=true;td.colSpan=4;detail.append(td);let filled=false;function toggle(){if(detail.hidden&&!filled){td.append(make('p',z.r[0]+' · ĐB '+z.r[1]+' · '+z.reason));let layer=z.layers;td.append(make('p','3D: '+layer.fail3+' · 4D: '+layer.fail4),make('small','Đuôi 4D: '+state(layer.two)+' · Trăm 3D: '+state(layer.hundred)+' · Trăm 4D: '+state(layer.hundred4??null)+' · Nghìn: '+state(layer.thousand)+' · Cặp đầu: '+state(layer.pair)));if(z.p&&kind==='calc')td.append(make('small','Kỳ nguồn '+z.p[0]+' · TOP #'+(topRank(z.p).indexOf(z.r[1].slice(-2))+1)));if(z.savedAt)td.append(make('small','Bản khóa '+z.savedAt));if(z.h3?.length)td.append(make('p','Hàng trăm: '+z.h3.join(' ')+' · '+state(z.h3.includes(z.r[1][2]))));if(z.adaptive){const h=z.adaptive;let ln=make('p','Hàng nghìn: '+h.heads.join(' ')+' · '+state(h.heads.includes(z.r[1][1]))+' · '+h.periods+'/180 kỳ nguồn');ln.className=cls(h.heads.includes(z.r[1][1]));td.append(ln);if(!h.ready)td.append(make('small','Thiếu dữ liệu huấn luyện; không tính tỷ lệ 4D.'))}
+   let detail=make('tr'),td=make('td');detail.hidden=true;td.colSpan=4;detail.append(td);let filled=false;function toggle(){if(detail.hidden&&!filled){td.append(make('p',z.r[0]+' · ĐB '+z.r[1]+' · '+z.reason));let layer=z.layers;td.append(make('p','3D: '+layer.fail3+' · 4D: '+layer.fail4),make('small','Đuôi 4D: '+state(layer.two)+' · Trăm 3D: '+state(layer.hundred)+' · Trăm 4D: '+state(layer.hundred4??null)+' · Nghìn: '+state(layer.thousand)+' · Cặp đầu: '+state(layer.pair)));if(z.p&&kind==='calc')td.append(make('small','Kỳ nguồn '+z.p[0]+' · TOP #'+(topRank(z.p).indexOf(z.r[1].slice(-2))+1)));if(z.savedAt)td.append(make('small','Bản khóa '+z.savedAt));if(z.h3?.length)td.append(make('p','Hàng trăm: '+z.h3.join(' ')+' · '+state(z.h3.includes(z.r[1][2]))));if(thousands(z).length){const h=thousands(z),ln=make('p','Hàng nghìn: '+h.join(' ')+' · '+state(h.includes(z.r[1][1])));ln.className=cls(h.includes(z.r[1][1]));td.append(ln)}else if(z.counts[2]===null)td.append(make('small','Thiếu dữ liệu công thức 4D.'))
     for(let [n,c] of [[3,z.cham3],[4,z.cham]])if(c){let mon=make('div');mon.className='royal-cham4d-monitor';mon.append(make('strong','CHẠM '+n+'D NGÀY TRƯỚC'),make('p','Chạm '+c.chams.join(' ')+' · Trùng kết quả: '+(c.shared.join(' ')||'Không')),make('p',c.after===null?'Thiếu dàn đối chiếu':c.before+' → '+c.after+' số · Giảm '+c.removed+' · '+(c.lost?'MẤT WIN':state(c.winAfter))));if(c.after!==null){let show=make('details');show.append(make('summary','Xem '+n+'D sau lọc · '+c.after+' số'));show.addEventListener('toggle',()=>{if(!show.open||show.dataset.loaded)return;show.dataset.loaded='1';let list=royalChamNDList(royalHistoryList(z,n),c.chams,n)||[];show.append(make('pre',numberLines(list).join('\n')),button('Copy đối chứng',()=>copy(list)))});mon.append(show)}td.append(mon)}
     for(let n of [2,3,4]){let dd=make('details');dd.append(make('summary',n+'D · '+(z.counts[n-2]??'—')+' số'));dd.addEventListener('toggle',()=>{if(!dd.open||dd.dataset.loaded)return;dd.dataset.loaded='1';let arr=royalHistoryList(z,n);if(arr)dd.append(make('pre',numberLines(arr).join('\n')),button('Copy '+n+'D',()=>copy(arr)));else dd.append(make('small','Chưa có dàn'))});td.append(dd)}filled=true}detail.hidden=!detail.hidden}tr.onclick=e=>{if(e.target!==d)toggle()};t.append(tr,detail)}
   pageHost.append(t);if(!list.length)pageHost.append(make('p','Không có dữ liệu trong khoảng ngày này'));
  }
- function finish(){if(serial!==historySerial)return;const start=data.at(-1)?.r[0]||'—',end=data[0]?.r[0]||'—';status.textContent=start+' → '+end+' · '+data.length+' kỳ'+(!window.royalCycleArchive?' · Đang chờ kho lịch sử':'');stats.className='royal-history-cards';for(let [j,n] of [2,3,4].entries()){let w=data.filter(z=>z.st[j]===true).length,m=data.filter(z=>z.st[j]===false).length,total=data.reduce((s,z)=>s+(z.counts[j]??0),0),b=make('div');b.append(make('small',n+'D'),make('strong',w+m?(100*w/(w+m)).toFixed(1)+'%':'—'),make('small',w+' trúng / '+m+' trượt'),make('small',(data.length-w-m)+' thiếu · '+total.toLocaleString('vi-VN')+'s'));stats.append(b)}
+ function finish(){if(serial!==historySerial)return;const start=data.at(-1)?.r[0]||'—',end=data[0]?.r[0]||'—';status.textContent=start+' → '+end+' · '+data.length+' kỳ'+(!window.royalCycleArchive?' · Đang chờ kho lịch sử':'');stats.className='royal-history-cards';for(let [j,n] of [2,3,4].entries()){let w=data.filter(z=>z.st[j]===true).length,m=data.filter(z=>z.st[j]===false).length,total=data.reduce((s,z)=>s+(z.counts[j]??0),0),b=make('div');b.append(make('small',names[n]),make('strong',w+m?(100*w/(w+m)).toFixed(1)+'%':'—'),make('small',w+' trúng / '+m+' trượt'),make('small',(data.length-w-m)+' thiếu · '+total.toLocaleString('vi-VN')+'s'));stats.append(b)}
   if(kind==='calc')extra.append(royalDigitHistoryPanel(target,all,royalJointSourceLabel(src),(p,r,z)=>z?.base??null,new Map(data.map(z=>[z.r[0],z]))));
   let audit=royalLayerSummary(data),diagnostics=make('section');diagnostics.className='royal-cham4d-monitor';diagnostics.append(make('strong','NGUYÊN NHÂN TRƯỢT · 3D / 4D'));let tbl=make('table');tbl.className='hist35';tbl.innerHTML='<thead><tr><th>Tầng</th><th>3D</th><th>4D</th></tr></thead>';for(let label of ['Đuôi 2D','Hàng trăm','Hàng nghìn','Cặp đầu 4D','Thiếu bộ ghép','Thiếu dữ liệu']){if(!audit.three[label]&&!audit.four[label])continue;let r=make('tr');r.append(make('td',label),make('td',String(audit.three[label])),make('td',String(audit.four[label])));tbl.append(r)}diagnostics.append(tbl,make('small','Mỗi kỳ ghi một nguyên nhân đầu tiên: đuôi → trăm → nghìn → cặp đầu. Không tính kỳ thiếu dữ liệu là trượt.'));analysisGroup.append(diagnostics);
-  if(linked){let m=data.filter(z=>z.st[1]===true&&z.st[2]!==null),h=m.filter(z=>z.st[2]===true).length;stats.after(make('small','Liên thông: 4D trúng khi 3D trúng '+h+'/'+m.length+' · '+(m.length?(100*h/m.length).toFixed(1)+'%':'—')))}
+  if(kind==='calc'){let m=data.filter(z=>z.st[1]===true&&z.st[2]!==null),h=m.filter(z=>z.st[2]===true).length;stats.after(make('small','4D trúng khi 3D trúng '+h+'/'+m.length+' · '+(m.length?(100*h/m.length).toFixed(1)+'%':'—')))}
   for(let [n,on,key] of [[3,historyCham3Enabled,'cham3'],[4,historyChamEnabled,'cham']])if(on){let v=royalCham4DSummary(data.map(z=>z[key])),mon=make('div');mon.className='royal-cham4d-monitor';mon.append(make('strong','ĐỐI CHỨNG CHẠM '+n+'D NGÀY TRƯỚC'));if(v.days){let boxes=make('div');boxes.className='royal-history-cards';for(let [label,w,count] of [[n+'D gốc',v.wb,v.before],['Sau lọc',v.wa,v.after]]){let b=make('div');b.append(make('small',label),make('strong',w+'/'+v.days),make('small',count.toLocaleString('vi-VN')+' số'));boxes.append(b)}mon.append(boxes,make('p','Giảm '+v.removed.toLocaleString('vi-VN')+' số · '+(v.reduce===null?'—':v.reduce.toFixed(1)+'%')+' · Mất '+v.lost+' WIN'),make('small','Chỉ thống kê những kỳ có đủ dàn nguồn. Không thay đổi dàn gốc hay bản khóa.'))}else mon.append(make('small','Chưa có đủ dàn để đối chứng'));analysisGroup.append(mon)}
   actions.className='royal-history-actions';
   const imageOptions=make('div');imageOptions.className='rh-image-options';imageOptions.setAttribute('aria-label','Chọn cột ảnh lịch sử');
-  const fields=make('div');fields.className='rh-image-formulas';
-  const choices3=[['current','Đang xem · '+(linked?'6T gốc':'Hợp C+E')],['ce','Hợp C+E'],['6t','6T gốc'],['5t','5T mới']];
-  const choices4=[['current','Đang xem · '+(linked?'5N + 6T':'Hợp C+E')],['ce','Hợp C+E'],['5n6t','5N + 6T'],['bs36t','BS3 + 6T'],['7n6t','7N + 6T'],['5n5t','5N + 5T'],['bs35t','BS3 + 5T'],['7n5t','7N + 5T']];
-  const short3={current:linked?'6T gốc':'Hợp C+E',ce:'Hợp C+E','6t':'6T gốc','5t':'5T mới'},short4={current:linked?'5N + 6T':'Hợp C+E',ce:'Hợp C+E','5n6t':'5N + 6T','bs36t':'BS3 + 6T','7n6t':'7N + 6T','5n5t':'5N + 5T','bs35t':'BS3 + 5T','7n5t':'7N + 5T'};
-  const selectors={};for(const [n,opts,initial] of [[3,choices3,royalHistoryImage3],[4,choices4,royalHistoryImage4]]){const label=make('label',n+'D · công thức ảnh'),sel=make('select');sel.setAttribute('aria-label','Công thức ảnh '+n+'D');for(const [v,t] of opts)sel.add(new Option(t,v));sel.value=initial;sel.onchange=()=>{if(n===3)royalHistoryImage3=sel.value;else royalHistoryImage4=sel.value};label.append(sel);fields.append(label);selectors[n]={label,sel}}
-  fields.hidden=kind==='lock';
-  const exportNote=make('small',kind==='lock'?'Chỉ xuất công thức của bản đã khóa đang xem.':'Chọn công thức riêng cho ảnh hồi cứu · dùng cùng nguồn 2D. Không thay bảng hay bản khóa.');
+  const exportNote=make('small',kind==='lock'?'Chỉ xuất công thức của bản đã khóa đang xem.':'Ảnh và CSV dùng đúng công thức, nguồn 2D và khoảng ngày đang xem.');
   exportNote.className='rh-image-note';
   const img=button('Ảnh dàn đã chọn',()=>{
-   const c3=kind==='lock'?'current':royalHistoryImage3,c4=kind==='lock'?'current':royalHistoryImage4;
-   const selected=royalHistoryImageDigits.slice(),chosen=kind==='lock'?data:royalHistoryImageVariant(data,all,c3,c4,selected);
-   const l3=c3==='current'?m3:'3D '+short3[c3],l4=c4==='current'?m4:'4D '+short4[c4],names={2:'2D',3:'3D · '+short3[c3],4:'4D · '+short4[c4]};
-   previewHistory(kind==='lock'?'Bản khóa':src,chosen,l3,l4,selected,names)
+   previewHistory(kind==='lock'?'Bản khóa':src,data,l3,l4,royalHistoryImageDigits.slice(),names)
   });
-  function updateImg(){img.disabled=!royalHistoryImageDigits.length||!data.length;img.textContent='Ảnh '+(royalHistoryImageDigits.length?royalHistoryImageDigits.map(n=>n+'D').join(' + '):'dàn đã chọn');for(const n of [3,4])selectors[n].label.hidden=!royalHistoryImageDigits.includes(n)}
+  function updateImg(){img.disabled=!royalHistoryImageDigits.length||!data.length;img.textContent='Ảnh '+(royalHistoryImageDigits.length?royalHistoryImageDigits.map(n=>n+'D').join(' + '):'dàn đã chọn')}
   for(const n of [2,3,4]){const ck=make('input');ck.type='checkbox';ck.checked=royalHistoryImageDigits.includes(n);ck.setAttribute('aria-label','Xuất ảnh '+n+'D');const label=make('label',n+'D');label.prepend(ck);ck.onchange=()=>{royalHistoryImageDigits=[2,3,4].filter(v=>v===n?ck.checked:royalHistoryImageDigits.includes(v));updateImg()};imageOptions.append(label)}
-  updateImg();actions.before(imageOptions,fields,exportNote);actions.append(img,button('CSV toàn bộ',csvExport));for(let [n,on,key] of [[3,historyCham3Enabled,'cham3'],[4,historyChamEnabled,'cham']])if(on)actions.append(button('Ảnh đối chứng chạm '+n+'D',()=>{let list=data,fmt=(z,after)=>({date:z.r[0],db:z.r[1].slice(-n),count:(after?z[key]?.after:z[key]?.before)??'—',status:(after?z[key]?.winAfter:z[key]?.winBefore)===true?'WIN':(after?z[key]?.winAfter:z[key]?.winBefore)===false?'MISS':'CHỜ'});previewIndividual([{label:n+'D GỐC',data:list.map(z=>fmt(z,false))},{label:n+'D CHẠM NGÀY TRƯỚC',data:list.map(z=>fmt(z,true))}])}));if(linked)actions.append(button('Ảnh hàng nghìn',()=>previewIndividual([{label:'HÀNG NGHÌN 5N',data:data.slice(historyPage*pageSize,(historyPage+1)*pageSize).map(z=>({date:z.r[0],db:z.r[1][1]+' | '+(z.adaptive?.heads?.join(' ')||'—'),count:z.adaptive?.heads?.length??'—',status:z.adaptive?.ready?(z.adaptive.heads.includes(z.r[1][1])?'WIN':'MISS'):'CHỜ'}))}])));page();
+  updateImg();actions.before(imageOptions,exportNote);actions.append(img,button('CSV toàn bộ',csvExport));for(let [n,on,key] of [[3,historyCham3Enabled,'cham3'],[4,historyChamEnabled,'cham']])if(on)actions.append(button('Ảnh đối chứng chạm '+n+'D',()=>{let list=data,fmt=(z,after)=>({date:z.r[0],db:z.r[1].slice(-n),count:(after?z[key]?.after:z[key]?.before)??'—',status:(after?z[key]?.winAfter:z[key]?.winBefore)===true?'WIN':(after?z[key]?.winAfter:z[key]?.winBefore)===false?'MISS':'CHỜ'});previewIndividual([{label:n+'D GỐC',data:list.map(z=>fmt(z,false))},{label:n+'D CHẠM NGÀY TRƯỚC',data:list.map(z=>fmt(z,true))}])}));actions.append(button('Ảnh hàng nghìn',()=>previewIndividual([{label:'HÀNG NGHÌN · '+short4[c4],data:data.map(z=>({date:z.r[0],db:z.r[1][1]+' | '+(thousands(z).join(' ')||'—'),count:z.counts[2]===null?'—':thousands(z).length,status:z.layers.thousand===null?'CHỜ':z.layers.thousand?'WIN':'MISS'}))}])));page();
  }
  function batch(){if(serial!==historySerial)return;if(!historyVisible(root)){historyPending=latest;return}const end=Math.min(i+40,target.length);for(;i<end;i++)data.push(getRow(target[i]));if(i<target.length){status.textContent='Đối chiếu '+i+'/'+target.length+' kỳ…';setTimeout(batch,0)}else finish()}
  batch();

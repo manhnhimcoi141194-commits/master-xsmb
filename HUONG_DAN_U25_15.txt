@@ -1,0 +1,6 @@
+ROYAL U25.15 · LIÊN THÔNG 3D–4D
+Chép 9 tệp ứng dụng trong ZIP vào thư mục royal, ghi đè cùng tên; giữ xsmb.csv và bộ nhớ/bản khóa.
+Dàn số > 3D–4D: chọn Nguồn 2D (PA, TOP, nhập tay...) tùy ý, không tự chuyển về PA1.01.
+Chọn hàng trăm 6T gốc / 5T mới; chọn hàng nghìn 5N gốc / BS3 / 7N mới. 4D luôn dùng cùng hàng trăm và đuôi 2D của dàn 3D trong chế độ liên thông. Các nút sửa chạm tay vẫn dùng được. Nếu đang dùng C+E cũ, bấm Liên thông 3D–4D để chuyển, không đổi nguồn.
+Lịch sử hàng nghìn có 5N/BS3/7N. Lịch sử 2D–4D trong chế độ liên thông chỉ chọn hàng trăm và hàng nghìn một lần, ảnh và CSV dùng cùng kết quả. Đổi nguồn/khoảng ngày giữ công thức lựa chọn. Lịch sử mở từ tab 3D–4D theo công thức đang chọn. Tính hồi cứu công thức, không gồm chỉnh tay chưa khóa. Chế độ C+E cũ và bản đã khóa giữ nguyên, không ghép lại.
+Thiếu dữ liệu không thay công thức. Chỉ dùng kiểm định, không chứng minh khả năng dự đoán.
