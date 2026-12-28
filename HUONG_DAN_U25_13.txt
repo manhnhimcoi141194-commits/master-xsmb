@@ -1,0 +1,7 @@
+ROYAL U25.13 · CHỌN CÔNG THỨC XUẤT ẢNH LỊCH SỬ
+Chép 9 tệp ứng dụng trong ZIP vào thư mục royal và ghi đè cùng tên. Giữ xsmb.csv, bản khóa, bộ nhớ trình duyệt.
+Công cụ > Lịch sử tổng hợp > Lịch sử bản ghi > Xuất ảnh / CSV.
+Tích 2D/3D/4D. 3D chọn Hợp C+E, 6T gốc, 5T mới; 4D chọn Hợp C+E, 5N/BS3/7N kết hợp 6T hoặc 5T. Mặc định công thức đang xem.
+Chỉ thay đổi ảnh hồi cứu: cùng nguồn 2D và khoảng ngày đang chọn. Các công thức chưa có đủ dữ liệu lịch sử hiển thị CHỜ; không lấy công thức khác thay. Ảnh ghi rõ từng công thức và Hồi cứu/Bản khóa. Ở chế độ Bản đã khóa, không cho dùng công thức thay thế.
+Không thay công thức đang áp dụng trong APP, bảng lịch sử gốc, bản khóa hay CSV.
+Kiểm thử: 3D 5T và 4D 7N+5T khớp lịch sử riêng, các lựa chọn 4D và bản khóa; lưu PNG thành công.
